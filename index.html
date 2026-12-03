@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Klubchef – Das Fußballmanager-Spiel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0b1a13;--panel:#12261c;--panel2:#173024;--line:#24463a;--ink:#eef3e8;--mut:#93ab9c;--acc:#d8f34e;--acc2:#3fd0a0;--bad:#ff6b5b;--gold:#f5c542;--r:14px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -288,6 +288,60 @@ body:not(.land) .tbm{flex-direction:column}body:not(.land) .tbr{width:auto}
 
 .ntgg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}body:not(.land) .ntgg{grid-template-columns:1fr 1fr}
 .ntl{max-height:60vh}
+</style>
+
+<style id="theme2">
+:root{--bg:#1d1838;--panel:#2e2858;--panel2:#3b3470;--line:#120d24;--ink:#ffffff;--mut:#bdb6e2;--acc:#ffc93c;--acc2:#3fe0a0;--gold:#ffc93c;--olt:0 2px 0 #120d24,1px 1px 0 #120d24,-1px 1px 0 #120d24,1px -1px 0 #120d24,-1px -1px 0 #120d24}
+html,body{background:#1d1838}
+body{background:radial-gradient(ellipse at 50% -10%,#3d3180 0%,#1d1838 55%,#140f2a 100%) fixed}
+.card{background:linear-gradient(180deg,#352e66,#2a2452);border:3px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:18px}
+.card h3,.ttl,.hero .logo{font-family:'Lilita One','Bebas Neue',sans-serif;letter-spacing:.3px;text-shadow:var(--olt)}
+.card h3{font-size:21px}
+.h{font-family:'Lilita One','Bebas Neue',sans-serif;letter-spacing:.3px}
+.btn{border:3px solid var(--line);box-shadow:0 3px 0 var(--line);background:linear-gradient(180deg,#4c4494,#39317c);font-weight:800;border-radius:14px;transition:transform .06s}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.btn.pri{background:linear-gradient(180deg,#ffe36b,#ffb21f);color:#2a1800;border-color:var(--line);font-weight:900;text-shadow:0 1px 0 rgba(255,255,255,.45)}
+.btn.ok{background:linear-gradient(180deg,#72ffc4,#22c47e);color:#05281a;border-color:var(--line)}
+.btn.bad{background:linear-gradient(180deg,#ff8f80,#e0473a);color:#fff;border-color:var(--line)}
+.chip{border:2px solid var(--line);box-shadow:0 2px 0 var(--line);background:#3b3470;font-weight:700}
+.chip.on{background:linear-gradient(180deg,#ffe36b,#ffb21f);color:#2a1800;border-color:var(--line)}
+.pill{background:#241e48;border:2px solid var(--line);color:var(--acc)}
+.ic{background:linear-gradient(180deg,#4c4494,#39317c);border:2px solid var(--line);box-shadow:0 2px 0 var(--line)}
+header{background:linear-gradient(180deg,rgba(60,50,128,.97),rgba(40,33,86,.97));border-bottom:3px solid var(--line)}
+input[type=text],select{background:#211b44;border:2px solid var(--line)}
+nav{background:linear-gradient(180deg,#3f3780,#2a2452);border-top:3px solid var(--line);padding-top:4px}
+nav button{color:#c9c2ee;font-weight:800;border-radius:14px;margin:0 2px;padding:5px 2px}
+nav button i{font-size:22px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
+nav button.on{color:#fff;background:linear-gradient(180deg,#8b6cff,#5a3fd6);box-shadow:inset 0 0 0 2px var(--line),0 2px 0 var(--line);text-shadow:var(--olt)}
+nav button.kmain{flex:1.25;margin-top:-22px;background:linear-gradient(180deg,#ffe36b,#ffb21f);color:#2a1800;border:3px solid var(--line);box-shadow:0 4px 0 var(--line);border-radius:18px;padding:8px 2px 5px;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+nav button.kmain i{font-size:28px}
+nav button.kmain.on{background:linear-gradient(180deg,#fff08a,#ffc42e);color:#2a1800;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.readybar .in{background:linear-gradient(180deg,#3b3470,#2e2858);border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}
+#ov .box,#sheet .shb{background:linear-gradient(180deg,#352e66,#2a2452);border:3px solid var(--line)}
+#ov{background:rgba(14,10,30,.9)}
+tr.me td{background:rgba(255,201,60,.13)}
+td,th{border-top:1px solid rgba(255,255,255,.08)}
+.pl{border-top:1px solid rgba(255,255,255,.08)}
+.bar{background:#1a1533}
+.tac{border:2px solid var(--line);background:#3b3470}.tac.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.evc{background:linear-gradient(135deg,#40378a,#2a2452);border:2px solid var(--line)}
+.evc.bad{background:linear-gradient(135deg,#5a2433,#2a1830)}
+.tag{background:#241e48;border:1px solid var(--line)}
+.toast{border:3px solid var(--line);box-shadow:0 4px 0 var(--line);background:#5a2433;color:#fff}.toast.ok{background:#1e5a45;color:#fff}
+.prt,.prtb{border:2px solid var(--line)!important}.prtb.on{background:linear-gradient(180deg,#ffe36b,#ffb21f)!important;color:#2a1800!important}
+.kwbar{position:sticky;top:0;z-index:22;display:flex;align-items:center;gap:10px;margin:0 -12px 8px;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;background:linear-gradient(180deg,#5a4bc0,#3d3290);border-bottom:3px solid var(--line);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.kwbar.pro{margin:calc(-8px - env(safe-area-inset-top)) -8px 8px}
+.kwbar .kwi{width:44px;height:44px;border-radius:14px;background:linear-gradient(180deg,#8b6cff,#5a3fd6);border:3px solid var(--line);box-shadow:0 3px 0 var(--line);display:flex;align-items:center;justify-content:center;font-size:24px}
+.kwbar b{flex:1;font-family:'Lilita One',sans-serif;font-weight:400;font-size:26px;letter-spacing:.4px;text-shadow:var(--olt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kwx{width:44px;height:44px;flex:none;border-radius:14px;background:linear-gradient(180deg,#ff8f80,#e0473a);border:3px solid var(--line);box-shadow:0 3px 0 var(--line);color:#fff;font-weight:900;font-size:20px;cursor:pointer;text-shadow:var(--olt)}
+.kwx:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+@keyframes kwin{from{opacity:0;transform:translateY(28px) scale(.985)}to{opacity:1;transform:none}}
+body.kwanim .kwbar~*:not(nav):not(.readybar):not(.prbar){animation:kwin .26s ease-out}
+.prnav .in{max-width:640px}
+body.prwin .prbar{display:none}
+body.hasprnav .prbar{bottom:calc(66px + env(safe-area-inset-bottom));background:none;padding-top:0;padding-bottom:6px}
+body.hasprnav .prw{padding-bottom:150px}
+body.land .kwbar{display:none}
 </style>
 </head>
 <body>
@@ -4052,7 +4106,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='166',APP_RV=13;
+const APP_BUILD='167',APP_RV=13;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
@@ -6578,6 +6632,22 @@ function prVGala(R){const G=R.gala;const done=ui.galaDone===R.season;const tbl=(
   return `<div class="card" style="border-color:#ffd84a"><div class="row"><b>🎬 Gala ${2025+R.season}</b>${inf('Goldener Ball: bester Spieler der Welt, nur für Spieler der Top-Ligen. Golden Kid: bestes Talent unter 21, ab der 2. Liga. Gewertet werden Note, Tore, Vorlagen, Titel, Europapokal und Nationalmannschaft.')}<span class="sp"></span>${done?'':`<button class="btn sm pri" data-a="prGalaGo">▶ Gala starten</button>`}</div>${tbl(G.gb,'Goldener Ball','🌟',30)}${tbl(G.gk,'Golden Kid','👶',10)}</div>`;}
 ACT.prGalaGo=function(){const R=PRO.rep;if(!R)return;const rows=[...document.querySelectorAll('.prgala')].flatMap(g=>[...g.querySelectorAll('.prg')].reverse());let i=0;const iv=setInterval(()=>{if(i>=rows.length){clearInterval(iv);ui.galaDone=R.season;return;}rows[i].classList.add('show');if(i===rows.length-1||rows[i].style.background)rows[i].scrollIntoView({block:'nearest',behavior:'smooth'});i++;},rows.length>20?160:320);const b=document.querySelector('[data-a=prGalaGo]');if(b)b.remove();};
 {const st=document.createElement('style');st.textContent=`.prg{opacity:0;transform:translateX(-10px);transition:all .35s}.prg.show{opacity:1;transform:none}`;document.head.appendChild(st);}
+
+// ---------- Fenster-Struktur (Build 167) ----------
+function kwBar(icon,title,act,val,pro){return `<div class="kwbar${pro?' pro':''}"><div class="kwi">${icon}</div><b>${esc(title)}</b><button class="kwx" data-a="${act}" data-v="${val}" aria-label="Schließen">✕</button></div>`;}
+{const _vgW=vGame;vGame=function(){let h=_vgW();try{if(!ST||!ST.career||(typeof isLand==='function'&&isLand()))return h;const tabs=tabsFor()||[];if(tabs.length<2)return h;const main=tabs[0][0];
+  // Navigation: Haupt-Tab in die Mitte, hervorgehoben
+  h=h.replace(/<nav><div class="in">([\s\S]*?)<\/div><\/nav>/,(all,inner)=>{const btns={};inner.replace(/<button[^>]*data-v="([^"]+)"[\s\S]*?<\/button>/g,(b,k)=>{btns[k]=b;return b;});const ks=tabs.map(t=>t[0]).filter(k=>btns[k]);const others=ks.filter(k=>k!==main);const mid=Math.floor(others.length/2);const order=others.slice(0,mid).concat([main],others.slice(mid));
+    return `<nav><div class="in">${order.map(k=>k===main?btns[k].replace('<button class="','<button class="kmain '):btns[k]).join('')}</div></nav>`;});
+  if(ui.tab!==main){const t=tabs.find(x=>x[0]===ui.tab)||tabs[0];h=h.replace(/<header>[\s\S]*?<\/header>/,kwBar(t[1],t[2],'tab',main));document.body.classList.add('inwin');}else document.body.classList.remove('inwin');
+ }catch(e){console.error(e);}return h;};}
+function prNavHtml(){const T=[['me','👤','Ich'],['lg','🏆','Liga'],['wk','⚽','Woche'],['life','🏡','Leben'],['news','📰','News']];const t=ui.prTab||'wk';return `<nav class="prnav"><div class="in">${T.map(([k,i,n])=>`<button class="${k==='wk'?'kmain ':''}${t===k?'on':''}" data-a="prTab" data-v="${k}"><i>${i}</i>${n}</button>`).join('')}</div></nav>`;}
+{const _vpW=vPro;vPro=function(){let h=_vpW();try{const land=typeof isLand==='function'&&isLand();const ok=PRO&&!['youth','pick','retired'].includes(PRO.ph)&&!(PRO.ph==='match'&&PRO.m);document.body.classList.toggle('hasprnav',!!(ok&&!land));const t=ui.prTab||'wk';document.body.classList.toggle('prwin',!!(ok&&!land&&t!=='wk'));
+  if(!ok||land)return h;h=h.replace(prTabs(),'');
+  if(t!=='wk'){const T={me:['👤','Ich'],lg:['🏆','Liga'],life:['🏡','Leben'],news:['📰','News']}[t]||['📅','Woche'];h=h.replace(/<div class="prh">[\s\S]*?(?=<div class="prc">)/,kwBar(T[0],T[1],'prTab','wk',true));}
+  h+=prNavHtml();}catch(e){console.error(e);}return h;};}
+{const _tb=ACT.tab;ACT.tab=function(v){if(v!==ui.tab)ui.kwAnim=true;_tb(v);};const _pt=ACT.prTab;ACT.prTab=function(v){if(v!==ui.prTab)ui.kwAnim=true;_pt(v);};}
+{const _rKw=render;render=function(){_rKw.apply(this,arguments);if(ui.view!=='pro')document.body.classList.remove('hasprnav','prwin');if(ui.kwAnim){ui.kwAnim=false;document.body.classList.add('kwanim');clearTimeout(ui._kwT);ui._kwT=setTimeout(()=>document.body.classList.remove('kwanim'),400);}};}
 
 // ---------- Start ----------
 async function initFirebase(cfg){
