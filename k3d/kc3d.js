@@ -172,14 +172,14 @@ async function sceneLook(D){Object.assign(S,setup(false,2.2,1.0));const g=new TH
  const fg=figure(D.look||{});g.add(fg);S.camera.position.set(0,6,20);S.camera.lookAt(0,1.1,0);S.controls.target.set(0,1.1,0);S.controls.minPolarAngle=1.2;S.controls.maxPolarAngle=1.5;S.controls.autoRotate=true;S.controls.autoRotateSpeed=1.2;}
 
 // ---------- Szene: Spielszene ----------
-async function sceneMatch(D){Object.assign(S,setup(true,9.5,1.0));const g=new THREE.Group();S.scene.add(g);
+async function sceneMatch(D){Object.assign(S,setup(true,9.5,1.3));const g=new THREE.Group();S.scene.add(g);
  const base=rbox(16,.4,11,.8,'#2a3a2a');base.position.y=-.45;g.add(base);const pit=new THREE.Mesh(new THREE.PlaneGeometry(14,9),new THREE.MeshStandardMaterial({map:pitchTex(14,9,14),roughness:.85}));pit.rotation.x=-Math.PI/2;pit.position.y=.06;pit.receiveShadow=true;g.add(pit);
  g.add(goal(-6.6,0,0,1.2));g.add(goal(6.6,0,Math.PI,1.2));for(const [x,z] of [[-8,-5.6],[8,-5.6],[-8,5.6],[8,5.6]])g.add(flood(x,z));
  const my=D.my||'#3fd0a0',op=D.op||'#e5484d';const att=D.k!=='def';const bx=att?2.2:-2.2;
  const mk=(col,x,z,me,face)=>{const L=Object.assign({},D.look||{},me?{}:{hairStyle:['kurz','buzz','locken','scheitel'][Math.floor(Math.random()*4)],hair:['#3a2618','#1a1a1a','#c99a5b','#6b3b1c'][Math.floor(Math.random()*4)],skin:['#f1c9a5','#e8b48c','#c68a5e','#8d5a3b'][Math.floor(Math.random()*4)],beard:0,band:0,tats:{}},{top:{type:3,col},bot:{type:4,col:col===my?'#ffffff':'#1d2a44'},shoe:{type:0,col:'#111'},club:col,mus:me?(D.look||{}).mus||1:1});
    const p=new THREE.Group();const f=figure(L);f.scale.setScalar(.55);p.add(f);if(me){const r=new THREE.Mesh(new THREE.RingGeometry(.4,.52,24),new THREE.MeshBasicMaterial({color:'#ffc93c'}));r.rotation.x=-Math.PI/2;r.position.y=.08;p.add(r);}p.position.set(x,.06,z);p.rotation.y=face;const ph=Math.random()*6;S.anim.push(t=>{f.position.y=Math.abs(Math.sin(t*3+ph))*.04;});return p;};
  const rnd=(a)=>a+(Math.random()-.5)*1.2;const myX=att?bx-.5:bx+.5;
- g.add(mk(my,myX,0,true,att?Math.PI/2:-Math.PI/2));
+ g.add(mk(my,myX,0,!D.noMe,att?Math.PI/2:-Math.PI/2));
  const mates=[[-6,0],[-4,-2.4],[-4,2.4],[-1.5,-1.6],[-1.5,1.8],[1,-2.8],[1,2.6]].map(([x,z])=>[x+(att?1.5:0),z]);mates.forEach(([x,z])=>g.add(mk(my,rnd(x),rnd(z),false,Math.PI/2)));
  const opp=[[6,0],[4,-1.8],[4,2],[2.4,-2.6],[2.6,1.2],[.6,1.8],[0,-1]].map(([x,z])=>[x-(att?0:1.5),z]);opp.forEach(([x,z])=>g.add(mk(op,rnd(x),rnd(z),false,-Math.PI/2)));
  const ball=sph(.15,M('#ffffff',{roughness:.3}),myX+(att?.45:-.45),.2,.1);g.add(ball);S.ball=ball;S.anim.push(t=>{if(!S.ballFly)ball.position.y=.2+Math.abs(Math.sin(t*3))*.3;});

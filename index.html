@@ -4116,7 +4116,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='168',APP_RV=13;
+const APP_BUILD='169',APP_RV=13;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
@@ -6683,6 +6683,14 @@ for(const vk of ['cmatch','coffice','cseason']){if(!VIEWS[vk])continue;const _v=
 // Spielszene in 3D oben
 {const _vm=prVMatch;prVMatch=function(){let h=_vm();try{if(PRO.m&&PRO.m.played&&!k3Off())h=`<div class="k3d dark" data-k3="match" style="height:210px;margin-bottom:8px"></div>`+h;}catch(e){}return h;};}
 {const _pa=prAct;prAct=function(i,F){const g0=PRO.m?PRO.m.g:0;const r=_pa(i,F);try{if(PRO.m&&PRO.m.g>g0&&K3&&K3.shoot)setTimeout(()=>K3.shoot(true),60);}catch(e){}return r;};}
+
+// 3D-Spielfeld im Manager-Liveticker
+{const _lvd=lvDraw;lvDraw=function(){_lvd.apply(this,arguments);try{if(!LV||k3Off())return;const box=document.getElementById('ovb');if(!box)return;const c=LV.ctx;const H=ST.clubs[c.h],A=ST.clubs[c.a];
+  const sc=box.querySelector('.score');if(!sc)return;const d=document.createElement('div');d.className='k3d dark';d.style.cssText='height:170px;margin:6px 0';sc.parentNode.insertBefore(d,sc);
+  let gs=0;for(const e of c.ev)if(e.m<=LV.min&&(e.t==='g'||e.t==='p'))gs++;
+  let op=A.color||'#e5484d',my=H.color||'#3fd0a0';if(op===my)op='#f2f2f2';
+  const spec={scene:'match',key:'lv'+ST.season+'_'+LV.md+'_'+c.h+'_'+c.a,data:{my,op,noMe:true,look:{hairStyle:'kurz',hair:'#3a2618',skin:'#e8b48c',mus:1}}};
+  k3Load().then(m=>{if(!m||!d.isConnected)return;m.mount(d,spec);if(LV._g3!=null&&gs>LV._g3&&m.shoot)setTimeout(()=>m.shoot(true),80);LV._g3=gs;});}catch(e){console.error(e);}};}
 
 // ---------- Start ----------
 async function initFirebase(cfg){
