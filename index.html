@@ -4118,7 +4118,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='179',APP_RV=13;
+const APP_BUILD='180',APP_RV=13;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
@@ -7078,7 +7078,7 @@ function prVLook(){const p=PRO.p;const L=prLookFix(p);const own=p.own;const slot
   else if(slot==='shoe'){const SI=['👟','👟','✨'];opts=`<div class="wgrid">${PRSHO.map((t,i)=>tile('prCloth','shoe|'+i,SI[i],t.n,L.shoe===i,t.p&&!own['s'+i]?t.p:0)).join('')}</div>${L.shoe===0?dots('boot',PRBOOT,i=>i===5?'b5':i===6?'b6':null):''}`;}
   else{const pl=ui.prTatP||'la';const PI={la:'💪',ra:'🦾',neck:'🧣',chest:'🫁',hand:'✋',leg:'🦵'};const MI=['🚫','〰️','🌹','🔢','🦁','⭐','🛡️','🐉'];const cu=L.tats[pl]||0;
     opts=`<div class="wdots" style="gap:6px">${PRTATP.map(([k])=>`<button class="wop sm ${pl===k?'on':''}" data-a="prTatP" data-v="${k}"><i>${PI[k]}</i>${L.tats[k]?'<em style="position:absolute;top:2px;right:4px">✓</em>':''}</button>`).join('')}</div><div class="wgrid">${PRTATM.map((t,i)=>{if(t&&t.arm&&pl!=='la'&&pl!=='ra')return '';return tile('prTat',pl+'|'+i,MI[i],i?t.n:(cu?'Lasern':'Ohne'),cu===i,i&&cu!==i?t.p:(!i&&cu?PRTATM[cu].p*2:0)).replace('🔒 ','💶 ');}).join('')}</div>`;}
-  return `<div class="wbox"><div class="wcol">${sl('hair')}${sl('face')}${sl('top')}</div><div class="k3d" data-k3="look" style="flex:1;height:290px">${prBody(p,'casual',150)}</div><div class="wcol">${sl('bot')}${sl('shoe')}${sl('tat')}</div></div><div class="wmus">💪 ${PRMUSN[prMusSt(p)]} ${[0,1,2,3].map(i=>`<i style="background:${i<=prMusSt(p)?'var(--acc)':'#1a1533'}"></i>`).join('')}</div><div class="card" style="margin-top:8px;padding:10px">${opts}</div>`;}
+  return `<div class="wlk"><div><div class="wbox"><div class="wcol">${sl('hair')}${sl('face')}${sl('top')}</div><div class="k3d" data-k3="look" style="flex:1;height:290px">${prBody(p,'casual',150)}</div><div class="wcol">${sl('bot')}${sl('shoe')}${sl('tat')}</div></div><div class="wmus">💪 ${PRMUSN[prMusSt(p)]} ${[0,1,2,3].map(i=>`<i style="background:${i<=prMusSt(p)?'var(--acc)':'#1a1533'}"></i>`).join('')}</div></div><div class="card" style="margin-top:8px;padding:10px">${opts}</div></div>`;}
 ACT.wSlot=function(v){ui.wSlot=v;render();};
 {const st=document.createElement('style');st.textContent=`
 .k2t:not(.k2start) span{display:none}.k2t:not(.k2start) i{font-size:40px!important}body.land .k2t:not(.k2start) i{font-size:32px!important}
@@ -7100,6 +7100,8 @@ ACT.wSlot=function(v){ui.wSlot=v;render();};
 {const _ks2=k2Shell;k2Shell=function(){let h=_ks2();return h.replace(/(<button class="k2t k2start"[^>]*><i>[^<]*<\/i><span>)[^<]*(<\/span>)/,'$1START$2');};}
 {const _ps3=pk2Shell;pk2Shell=function(){let h=_ps3();return h.replace(/(<button class="k2t k2start"[^>]*><i>⚽<\/i><span>)[^<]*(<\/span>)/,'$1START$2');};}
 {const st=document.createElement('style');st.textContent=`.k2start span{font-family:'Lilita One',sans-serif;font-weight:400;font-size:22px!important;letter-spacing:1px}.k3tag{font-size:16px;padding:3px 6px}`;document.head.appendChild(st);}
+
+{const st=document.createElement('style');st.textContent=`body.land .wlk{display:grid;grid-template-columns:360px 1fr;gap:10px;align-items:start}body.land .wlk .k3d{height:calc(100dvh - 230px)!important}body.land .wlk>.card{margin-top:0!important}body.land .wgrid{grid-template-columns:repeat(5,1fr)}body.land .wsl{width:46px;height:46px}body.land .wsl i{font-size:24px}body.land .wcol{gap:5px}`;document.head.appendChild(st);}
 
 // ---------- Start ----------
 async function initFirebase(cfg){
