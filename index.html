@@ -4116,7 +4116,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='171',APP_RV=13;
+const APP_BUILD='172',APP_RV=13;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
@@ -6674,7 +6674,7 @@ const K3SPEC={
  match(){if(!PRO||!PRO.m)return null;const m=PRO.m;const p=PRO.p;const my=m.nt?'#e5484d':((prMyClub()||{}).color||'#3fd0a0');let op='#1d3fa8';try{op=m.nt?'#1d3fa8':(prClub(m.opp).color||'#1d3fa8');}catch(e){}if(op===my)op='#f2f2f2';const look=k3Look(p,'kit');look.top.col=my;look.club=my;
    const data={my,op,look,k:'att'};return {scene:'match',key:'match'+PRO.L.season+'_'+PRO.L.md+'_'+(m.nt?'n':'')+(m.eu?'e':''),data};}
 };
-function k3Mount(){const el=document.querySelector('.k3d[data-k3]');if(!el)return;const f=K3SPEC[el.dataset.k3];const spec=f&&f();if(!spec)return;k3Load().then(m=>{if(m&&el.isConnected){m.mount(el,spec);}});}
+function k3Mount(){const all=document.querySelectorAll('.k3d[data-k3]');const el=all[all.length-1];if(!el)return;const f=K3SPEC[el.dataset.k3];const spec=f&&f();if(!spec)return;k3Load().then(m=>{if(m&&el.isConnected){m.mount(el,spec);}});}
 {const _rK3=render;render=function(){_rK3.apply(this,arguments);try{k3Mount();}catch(e){console.error(e);}};}
 // Hub: 3D-Gelände oben im Manager-Hauptbildschirm
 function k3HubCard(){const c=myC();if(!c||k3Off()||(typeof isLand==='function'&&isLand()))return '';return `<div class="k3d" data-k3="club" style="height:270px;margin:10px 0"><div class="k3hint">👆 Gebäude antippen · ziehen zum Drehen</div></div>`;}
@@ -6716,7 +6716,7 @@ function prTutShow(){let d=document.getElementById('prtutov');if(ui.prTut==null|
     d.addEventListener('click',e=>{const b=e.target.closest('[data-prt]');if(!b)return;e.stopPropagation();const a=b.dataset.prt;if(a==='next'){ui.prTut++;if(ui.prTut>=PRTUT.length)prTutEnd();else prTutGo();}else prTutEnd();});}
   d.innerHTML=`<div class="card" style="margin:0;padding:12px 14px;border:3px solid var(--line);box-shadow:0 5px 0 var(--line),0 10px 30px rgba(0,0,0,.5);background:linear-gradient(180deg,#fff,#eef0ff);color:#1b1430"><div class="row" style="align-items:flex-start;gap:10px"><div style="flex:none;border-radius:50%;border:3px solid var(--line);overflow:hidden;width:56px;height:56px">${secFace('agent')}</div><div style="flex:1"><div class="tiny" style="color:#5a3fd6;font-weight:800">TOM · DEIN BERATER · ${ui.prTut+1}/${PRTUT.length}</div><div class="small" style="margin-top:4px;color:#1b1430">${esc(s.x)}</div></div></div>
   <div class="row" style="margin-top:10px;gap:6px"><button class="btn sm" data-prt="skip">Überspringen</button><span class="sp"></span><button class="btn sm pri" data-prt="next">${ui.prTut===PRTUT.length-1?'Los geht’s!':'Weiter ›'}</button></div></div>`;}
-function prTutGo(){const s=PRTUT[ui.prTut];if(!s)return;if(unlGet('kc:prunl')==null)LS.set('kc:prunl',['wk']);unlAdd('kc:prunl',s.t);ui.prTab=s.t;ui.kwAnim=true;render();scrollTo(0,0);}
+function prTutGo(){const s=PRTUT[ui.prTut];if(!s)return;if(unlGet('kc:prunl')==null)LS.set('kc:prunl',['wk']);unlAdd('kc:prunl',s.t);ui.prTab=s.t;if(pk2On()){ui.pk2={wk:ui.prTut===0?null:'train',me:'me',lg:'lg',life:'life',news:'news'}[s.t];ui.pk2d=null;}ui.kwAnim=true;render();scrollTo(0,0);}
 function prTutEnd(){ui.prTut=null;LS.set('kc:prtut',1);LS.set('kc:prunl','all');ui.unlNew=null;const d=document.getElementById('prtutov');if(d)d.remove();render();}
 {const _pp=ACT.prPick;ACT.prPick=function(v){_pp(v);if(!LS.get('kc:prtut',0)){LS.set('kc:prunl',['wk']);ui.prTut=0;prTutGo();}};}
 {const _pn=prNavHtml;prNavHtml=function(){let h=_pn();const u=unlGet('kc:prunl');if(u==null||u==='all')return h;return h.replace(/<button class="([^"]*)" data-a="prTab" data-v="([^"]+)"><i>([^<]*)<\/i>/g,(b,cls,k,ic)=>k==='wk'||u.includes(k)?(k===ui.unlNew?b.replace('class="','class="knew '):b):`<button class="${cls} klock" data-a="prTabLock" data-v="${k}"><i>🔒</i>`);};}
@@ -6732,7 +6732,7 @@ function proXP(){if(!PRO||!PRO.p)return 0;const p=PRO.p;const t=p.tot||{};return
 function lvBar(icon,title,xp){const L=lvOf(xp),a=lvNeed(L),b=lvNeed(L+1);const pc=Math.round((xp-a)/(b-a)*100);return `<div class="klv"><div class="klvs">${L}</div><div style="flex:1;min-width:0"><div class="row" style="justify-content:space-between"><b>${icon} ${title}-Level ${L}</b><span class="tiny">${xp-a} / ${b-a} XP</span></div><div class="klvb"><i style="width:${pc}%"></i></div></div></div>`;}
 function lvPop(title,lines){let d=document.getElementById('lvpop');if(d)d.remove();d=document.createElement('div');d.id='lvpop';d.innerHTML=`<div class="lvpb"><div class="lvstar">⭐</div><div class="h" style="font-size:30px;text-shadow:var(--olt)">${esc(title)}</div>${lines.map(l=>`<div class="small" style="margin-top:4px">${esc(l)}</div>`).join('')}<button class="btn pri block" style="margin-top:14px">Super!</button></div>`;d.addEventListener('click',e=>{if(e.target.closest('button'))d.remove();});document.body.appendChild(d);}
 function lvCheck(){try{if(ui.view==='game'&&ST&&ST.career&&myC()&&ST.phase!=='lobby'){const C=coachOf(ST);const L=lvOf(mgrXP());if(C.lvSeen==null){C.lvSeen=L;return;}if(L>C.lvSeen){const c=myC();const n=L-C.lvSeen;let cash=0;for(let i=C.lvSeen+1;i<=L;i++)cash+=0.015*i;c.cash=Math.round((c.cash+cash)*1000)/1000;C.rep=Math.min(100,(C.rep||20)+n);C.lvSeen=L;try{saveCareer();}catch(e){}lvPop(`Manager-Level ${L}!`,[`💰 Prämie: ${Math.round(cash*1000)} Tsd.`,`⭐ Ruf +${n}`]);}}
-  else if(ui.view==='pro'&&PRO&&PRO.p&&!['youth','pick'].includes(PRO.ph)){const p=PRO.p;const L=lvOf(proXP());if(p.lvSeen==null){p.lvSeen=L;return;}if(L>p.lvSeen){const n=L-p.lvSeen;let cash=0;for(let i=p.lvSeen+1;i<=L;i++)cash+=300*i;p.money+=cash;p.sp=(p.sp||0)+n;p.lvSeen=L;prFeed(`⭐ ${p.name} erreicht Profi-Level ${L}.`);prSave();lvPop(`Profi-Level ${L}!`,[`💰 Bonus vom Ausrüster: ${prE(cash)}`,`✨ +${n} Skillpunkt${n>1?'e':''}`]);}}}catch(e){console.error(e);}}
+  else if(ui.view==='pro'&&PRO&&PRO.p&&!['youth','pick'].includes(PRO.ph)){const p=PRO.p;const L=lvOf(proXP());if(p.lvSeen==null){p.lvSeen=L;return;}if(L>p.lvSeen){const n=L-p.lvSeen;let cash=0;for(let i=p.lvSeen+1;i<=L;i++)cash+=300*i;p.money+=cash;p.skp=(p.skp||0)+2*n;p.lvSeen=L;prFeed(`⭐ ${p.name} erreicht Profi-Level ${L}.`);prSave();lvPop(`Profi-Level ${L}!`,[`💰 Bonus vom Ausrüster: ${prE(cash)}`,`🌳 +${2*n} Skillpunkte für den Talentbaum`]);}}}catch(e){console.error(e);}}
 {const _rL=render;render=function(){_rL.apply(this,arguments);lvCheck();};}
 // Level-Balken im Hauptbildschirm
 for(const vk of ['cmatch','coffice','cseason']){if(!VIEWS[vk])continue;const _v=VIEWS[vk];VIEWS[vk]=function(){let h=_v.apply(this,arguments);try{if(!ST||!ST.career)return h;const tabs=tabsFor()||[];if(k2On()||!tabs[0]||tabs[0][0]!==vk||ui.tab!==vk)return h;h=lvBar('⭐','Manager',mgrXP())+h;}catch(e){}return h;};}
@@ -6869,6 +6869,85 @@ function k2Table(){const c=myC();const t=careerTable(ST,c.lg);const me=t.findInd
 ACT.k2full=function(){ui.k2full=true;render();};
 {const _kit=ACT.k2it;ACT.k2it=function(v){ui.k2full=false;ui.k2pg=0;_kit(v);};}
 {const st=document.createElement('style');st.textContent=`.k2cards{display:grid;gap:7px}body.k2 header .ttl{min-width:96px}.k2cards .fut{min-height:112px}`;document.head.appendChild(st);}
+
+// ================= Be a Pro: Talentbaum (Build 172) =================
+const TREE={tor:{n:'Torjäger',ic:'⚽',col:'#e5484d',path:[['a','sch'],['a','tem'],['s','sniper'],['a','dri'],['a','sch'],['s','turbo'],['a','tem'],['a','dri'],['s','trickser'],['a','sch'],['s','eiskalt']]},
+ mac:{n:'Spielmacher',ic:'🧠',col:'#ffc93c',path:[['a','pas'],['a','int'],['s','macher'],['a','dri'],['a','pas'],['s','kombi'],['a','int'],['a','pas'],['s','standard'],['a','int'],['s','dauer']]},
+ abw:{n:'Abwehrchef',ic:'🛡️',col:'#3db8ff',path:[['a','zwk'],['a','int'],['s','abr'],['a','tem'],['a','zwk'],['s','kopf'],['a','int'],['a','zwk'],['s','anti'],['a','tem'],['s','unv']]}};
+const ATTN={sch:'Schuss',pas:'Pass',dri:'Dribbling',tem:'Tempo',zwk:'Zweikampf',int:'Intelligenz'};
+function trP(){const p=PRO.p;p.tree=p.tree||{};if(p.skp==null){try{p.skp=Math.max(2,(lvOf(proXP())-1)*2+2);}catch(e){p.skp=2;}}return p.tree;}
+function trMax(n){return n[0]==='a'?5:2;}
+function trCost(n,cur){return n[0]==='a'?1:(cur===0?3:5);}
+function trOpen(br,i){if(i===0)return true;const T=trP();const prev=TREE[br].path[i-1];const pv=T[br+i-1]||0;return prev[0]==='a'?pv>=3:pv>=1;}
+function prVTree(){const p=PRO.p;const T=trP();const br=ui.trBr||'tor';const B=TREE[br];const sel=ui.trSel;const N=B.path.length;
+  const land=document.body.classList.contains('land');const pos0=i=>{const y=432-i*39.5;const x=i%3===0?150:i%3===1?62:238;return [B.path[i][0]==='s'?150:x,y];};const pos=i=>{const [x,y]=pos0(i);return land?[470-y,30+(x-62)*0.68+40]:[x,y];};const st0=land?[12,150]:[150,458];
+  let svg=`<svg viewBox="${land?'0 0 470 270':'0 0 300 470'}" class="trsvg" preserveAspectRatio="xMidYMid meet"><circle cx="${st0[0]}" cy="${st0[1]}" r="10" fill="${B.col}" stroke="#120d24" stroke-width="3"/>`;
+  for(let i=0;i<N;i++){const [x,y]=pos(i);const [px,py]=i?pos(i-1):st0;const on=(T[br+i]||0)>0;svg+=`<line x1="${px}" y1="${py}" x2="${x}" y2="${y}" stroke="${on?B.col:'#120d24'}" stroke-width="5" stroke-linecap="round"/>`;}
+  for(let i=0;i<N;i++){const [x,y]=pos(i);const n=B.path[i];const v=T[br+i]||0;const mx=trMax(n);const open=trOpen(br,i);const big=n[0]==='s';const r=big?24:18;const fill=v>=mx?B.col:v>0?B.col:open?'#4a4290':'#2a2452';const st=PRSTY[n[1]];
+    const shape=big?`<polygon points="${[0,1,2,3,4,5].map(k=>{const a=Math.PI/3*k+Math.PI/6;return (x+Math.cos(a)*r)+','+(y+Math.sin(a)*r);}).join(' ')}" fill="${fill}" stroke="${sel===i?'#fff':'#120d24'}" stroke-width="${sel===i?4:3}" opacity="${open?1:.55}"/>`:`<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="7" fill="${fill}" stroke="${sel===i?'#fff':'#120d24'}" stroke-width="${sel===i?4:3}" opacity="${open?1:.55}"/>`;
+    svg+=`<g data-a="trSel" data-v="${i}" style="cursor:pointer">${shape}<text x="${x}" y="${y+(big?3:2)}" text-anchor="middle" font-size="${big?18:12}" font-weight="900" fill="${v>0&&!big?'#1b1430':'#fff'}">${big?st.ic:ATTN[n[1]].slice(0,3)}</text><text x="${x}" y="${y+r+10}" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" stroke="#120d24" stroke-width="2.5" paint-order="stroke">${open?v+'/'+mx:'🔒'}</text></g>`;}
+  svg+='</svg>';
+  let info='<div class="small mut" style="text-align:center">👆 Tippe ein Feld an.</div>';
+  if(sel!=null&&B.path[sel]){const n=B.path[sel];const v=T[br+sel]||0;const mx=trMax(n);const open=trOpen(br,sel);const cost=trCost(n,v);
+    const ttl=n[0]==='a'?`${ATTN[n[1]]} +1`:`${PRSTY[n[1]].ic} ${PRSTY[n[1]].n}${v>=1?' ★':''}`;const desc=n[0]==='a'?`Jeder Punkt: +1 ${ATTN[n[1]]} (aktuell ${prAtt(p,n[1])}).`:`${PRSTY[n[1]].d}. Stufe 1: +${Math.round(PRSTY[n[1]].b[0]*100)} %, ★: +${Math.round(PRSTY[n[1]].b[1]*100)} %. Aktivieren unter Ich › Spielstile.`;
+    info=`<div class="row" style="gap:8px"><div style="flex:1;min-width:0"><b>${ttl}</b> <span class="tiny mut">${v}/${mx}</span><div class="tiny mut">${desc}</div></div><button class="btn pri" data-a="trBuy" ${!open||v>=mx||p.skp<cost?'disabled':''}>${v>=mx?'Voll':!open?'🔒':`🌳 ${cost}`}</button></div>`;}
+  return `<div class="trw"><div class="row" style="gap:6px"><div class="chips" style="gap:4px;flex:1">${Object.entries(TREE).map(([k,b])=>`<span class="chip ${br===k?'on':''}" data-a="trBr" data-v="${k}" style="padding:6px 9px">${b.ic} ${b.n.replace('Torjäger','Tor').replace('Spielmacher','Spiel').replace('Abwehrchef','Abwehr')}</span>`).join('')}</div><span class="pill" style="color:#7dffb8">🌳 ${p.skp}</span></div><div class="trs">${svg}</div><div class="card" style="margin:6px 0 0;padding:10px 12px">${info}</div><div class="row" style="margin-top:6px"><span class="tiny mut">Skillpunkte gibt es für Level-ups und Saisonquests.</span><span class="sp"></span><button class="btn sm" data-a="trReset">${cl('trr','↺ Umverteilen ('+prE(trResetCost())+')','Sicher?')}</button></div></div>`;}
+function trResetCost(){return Math.round(500+PRO.p.wage*4);}
+Object.assign(ACT,{
+ trBr(v){ui.trBr=v;ui.trSel=null;render();},trSel(v){ui.trSel=+v;render();},
+ trBuy(){const p=PRO.p;const T=trP();const br=ui.trBr||'tor';const i=ui.trSel;const n=TREE[br].path[i];if(!n)return;const v=T[br+i]||0;const cost=trCost(n,v);if(!trOpen(br,i)||v>=trMax(n)||p.skp<cost)return;
+   p.skp-=cost;T[br+i]=v+1;if(n[0]==='a'){p.att[n[1]]=Math.min(prCap(p)+5,p.att[n[1]]+1);p.trAtt=p.trAtt||{};p.trAtt[n[1]]=(p.trAtt[n[1]]||0)+1;}else{p.styles=p.styles||{};p.styles[n[1]]=Math.max(p.styles[n[1]]||0,v+1);p.act=p.act||[];if(!p.act.includes(n[1])&&p.act.length<prSlots(p))p.act.push(n[1]);toast(`${PRSTY[n[1]].ic} ${PRSTY[n[1]].n}${v?' ★':''} freigeschaltet!`,true);}prSave();render();},
+ trReset(){const p=PRO.p;const c=trResetCost();if(!conf('trr'))return;if(p.money<c){toast('Zu wenig Geld.');return;}const T=trP();let back=0;for(const br in TREE)TREE[br].path.forEach((n,i)=>{const v=T[br+i]||0;for(let k=0;k<v;k++)back+=trCost(n,k);});for(const k in (p.trAtt||{}))p.att[k]-=p.trAtt[k];p.trAtt={};p.tree={};p.skp+=back;p.money-=c;prSave();toast(`↺ ${back} Skillpunkte zurück`,true);render();}
+});
+// ================= Saisonquests =================
+function sqGen(){const p=PRO.p;const L=PRO.L.season;if(p.sq&&p.sq.s===L)return p.sq;const eq=prEq(prLg());const pos=p.pos;const att=['ST','MS','LA','RA','HS'].includes(pos),mid=['ZOM','ZM','LM','RM','ZDM'].includes(pos),gk=pos==='TW';
+  const gN=Math.max(4,Math.round((att?12:mid?6:3)-(eq<=2?3:0))),aN=Math.max(3,Math.round((mid?8:att?5:3)-(eq<=2?2:0)));
+  const Q={g:{t:`${gN} Saisontore`,k:'g',n:gN},a:{t:`${aN} Vorlagen`,k:'a',n:aN},sp:{t:'12 Einsätze (Stammspieler)',k:'sp',n:12},nt:{t:'5× Note 2,5 oder besser',k:'nt',n:5},pf:{t:'3 Perfects im interaktiven Spiel',k:'pf',n:3}};
+  const list=gk?[Q.sp,Q.nt,Q.pf]:att?[Q.g,Q.sp,Q.pf]:mid?[Q.a,Q.nt,Q.sp]:[Q.nt,Q.sp,Q.pf];p.sq={s:L,list:list.map(q=>Object.assign({},q,{done:false})),bonus:false,pf0:p.perfT||0};return p.sq;}
+function sqCur(q){const p=PRO.p;const S=p.stats||{};if(q.k==='g')return S.g||0;if(q.k==='a')return S.a||0;if(q.k==='sp')return S.sp||0;if(q.k==='nt')return (S.notes||[]).filter(x=>x<=2.5).length;if(q.k==='pf')return (p.perfT||0)-(p.sq.pf0||0);return 0;}
+function sqCheck(){try{if(!PRO||!PRO.p||!PRO.L||['youth','pick','retired'].includes(PRO.ph))return;const p=PRO.p;const Q=sqGen();let ch=false;for(const q of Q.list)if(!q.done&&sqCur(q)>=q.n){q.done=true;p.skp=(p.skp||0)+2;ch=true;toast(`🎯 Saisonquest geschafft: ${q.t} (+2 🌳)`,true);prFeed(`🎯 ${p.name} schafft die Saisonquest „${q.t}“.`);}
+  if(!Q.bonus&&Q.list.every(q=>q.done)){Q.bonus=true;p.skp+=3;const m=Math.round(2000+p.wage*3);p.money+=m;ch=true;lvPop('Alle Saisonquests!',[`🌳 +3 Skillpunkte`,`💰 Bonus ${prE(m)}`]);}if(ch)prSave();}catch(e){console.error(e);}}
+function prVQuests(){const Q=sqGen();return `<div class="card"><div class="row"><b>🎯 Saisonquests ${PRO.L.season}</b><span class="sp"></span><span class="pill">${Q.list.filter(q=>q.done).length}/3</span></div>${Q.list.map(q=>{const c=Math.min(q.n,sqCur(q));return `<div style="margin-top:10px"><div class="row small"><b>${q.done?'✅':'🎯'} ${esc(q.t)}</b><span class="sp"></span><span>${c}/${q.n}</span></div><div class="klvb"><i style="width:${c/q.n*100}%"></i></div></div>`;}).join('')}<div class="tiny mut" style="margin-top:10px">Jede Quest: +2 🌳 Skillpunkte · alle drei: +3 🌳 und Geldbonus</div></div>`;}
+{const _pme=pgMatchEnd;pgMatchEnd=function(){try{if(PG&&PG.perf&&PG.hit>0)PRO.p.perfT=(PRO.p.perfT||0)+1;}catch(e){}return _pme.apply(this,arguments);};}
+// ================= Be a Pro: Kachel-Struktur =================
+function pk2On(){return !!(ui.view==='pro'&&PRO&&PRO.p&&PRO.ph==='week'&&!LS.get('kc:k2off',false));}
+const PK2={me:['👤','Ich',[['Profil','me'],['Talentbaum','tree'],['Saisonquests','quests'],['Spielstile','styles'],['Statistik','stats']]],train:['🏋️','Training',null],lg:['🏆','Liga',null],life:['🏡','Leben',[['Wohnen','home'],['Auto','car'],['Aussehen','look'],['Bildung','edu'],['Trophäen','tro']]]};
+const PK2IC={Profil:'👤',Talentbaum:'🌳',Saisonquests:'🎯',Spielstile:'🎨',Statistik:'📈',Wohnen:'🏠',Auto:'🚗',Aussehen:'👕',Bildung:'🎓',Trophäen:'🏆'};
+function pk2Sum(k){const p=PRO.p;try{if(k==='tree')return '🌳 '+(trP(),p.skp)+' Punkte frei';if(k==='quests'){const Q=sqGen();return Q.list.filter(q=>q.done).length+'/3 geschafft';}if(k==='me')return 'Stärke '+prOvr(p)+' · '+p.pos;if(k==='styles')return (p.act||[]).length+'/'+prSlots(p)+' aktiv';if(k==='home')return PRHOME[p.home].n;if(k==='car')return PRCARS[p.car].n;if(k==='look')return PRMUSN[prMusSt(p)];if(k==='edu')return (p.edu&&p.edu.lic?PRLIC[p.edu.lic].n:'keine Lizenz');if(k==='tro')return (p.trophies||[]).length+' Titel';if(k==='stats')return (p.tot&&p.tot.sp||0)+' Spiele';}catch(e){}return '';}
+function pk2Body(){const w=ui.pk2;const d=ui.pk2d;if(w==='train')return prVWeek();if(w==='lg')return prVLeague();if(w==='news')return prVNews();
+  if(d){if(w==='me'){if(d==='me')return prVMe();if(d==='tree')return prVTree();if(d==='quests')return prVQuests();if(d==='styles')return prVStyles();if(d==='stats')return prVStats();}if(w==='life'){ui.prLife=d;return prVLife().replace(/<div class="chips"[^>]*>[\s\S]*?<\/div>/,'');}}
+  const G=PK2[w];return `<div class="k2grid">${G[2].map(([n,k])=>`<button class="k2sub" data-a="pk2d" data-v="${k}"><i>${PK2IC[n]}</i><b>${n}</b><span>${esc(pk2Sum(k))}</span></button>`).join('')}</div>`;}
+function pk2Shell(){const p=PRO.p;document.body.classList.add('k2','pk2');trP();
+  let head=prHead().replace(/(<button[^>]*data-a="prExit"[^>]*>)/,`<button class="ic" data-a="pk2w" data-v="news" style="margin-right:6px">🔔</button>$1`);
+  let fx=null,o=null;try{fx=prFixture();o=prClub(fx.opp);}catch(e){}
+  const mc=o?`<button class="k2mc" data-a="pk2w" data-v="train"><div class="k2mc-t">Nächstes Spiel · ${fx.home?'Heim':'Auswärts'}</div><div class="k2mc-r"><div class="k2mc-c">${crest(prMyClub(),30)}<b>${esc(prMyClub().name)}</b></div><span class="k2vs">VS</span><div class="k2mc-c">${crest(o,30)}<b>${esc(o.name)}</b></div></div><div class="k2mc-t">Frische ${Math.round(p.fit)} % · Vertrauen ${Math.round(p.rel.tr)}</div></button>`:'';
+  const hints=[];if(PRO.wk.ev!=null)hints.push(['💬','Ereignis','train']);const free=PRO.wk.tr.filter(x=>!x).length;if(free)hints.push(['🏋️',free+' Training frei','train']);if(p.skp>0)hints.push(['🌳','Skillpunkte','me|tree']);try{const Q=sqGen();if(Q.list.some(q=>!q.done))hints.push(['🎯','Quests','me|quests']);}catch(e){}
+  const hh=hints.slice(0,4).map(([i,t,v])=>`<button class="k2hint" data-a="pk2w" data-v="${v}" title="${esc(t)}"><span>${i}</span></button>`).join('');
+  let main=`<div class="k2hub"><div class="k2l">${lvBar('⭐','Profi',proXP())}<div class="k3d k2scene" data-k3="home"><div class="k3hint">👆 Haus, Auto oder dich antippen</div></div></div><div class="k2r">${mc}<div class="k2hints">${hh}</div></div></div>`;
+  if(ui.pk2){const G=PK2[ui.pk2]||{news:['📰','News']}[ui.pk2]||['📰','News'];const sub=ui.pk2d&&G[2]?G[2].find(x=>x[1]===ui.pk2d):null;
+    main+=`<div class="k2win k2det"><div class="k2wh">${sub?`<button class="kwb" data-a="pk2w" data-v="${ui.pk2}">‹</button>`:''}<div class="kwi">${sub?PK2IC[sub[0]]:G[0]}</div><b>${sub?sub[0]:G[1]}</b><button class="kwx" data-a="pk2home">✕</button></div><div class="k2wb">${pk2Body()}</div></div>`;}
+  const bar=prActBar();const m=bar.match(/<button class="btn pri[^"]*"([^>]*)>([\s\S]*?)<\/button>/);let st=`<button class="k2t k2start" data-a="pk2w" data-v="train"><i>⚽</i><span>Spieltag</span></button>`;
+  if(m){const a=(m[1].match(/data-a="([^"]*)"/)||[])[1];const t=m[2].replace(/<[^>]+>/g,'').trim();if(a==='prEvOpen')st=`<button class="k2t k2start" data-a="pk2w" data-v="train"><i>💬</i><span>Ereignis</span></button>`;else if(a)st=`<button class="k2t k2start" data-a="${a}"><i>⚽</i><span>${esc(t.replace(/[⚽▶]/g,'').trim())}</span></button>`;}
+  const U=unlGet('kc:prunl');const t=(k)=>{const [ic,n]=k==='train'?['🏋️','Training']:PK2[k];const tab={train:'wk'}[k]||k;const lock=Array.isArray(U)&&tab!=='wk'&&!U.includes(tab);if(lock)return `<button class="k2t" style="opacity:.55" data-a="prTabLock"><i>🔒</i><span>${n}</span></button>`;return `<button class="k2t ${ui.pk2===k?'on':''}${ui.unlNew===tab?' knew':''}" data-a="pk2w" data-v="${k}"><i>${ic}</i><span>${n}</span></button>`;};
+  return `<div class="prw pk2w">${head}${main}</div><nav class="k2nav">${t('me')}${t('train')}${st}${t('lg')}${t('life')}</nav>`;}
+{const _vpK=vPro;vPro=function(){if(pk2On()){try{sqCheck();return pk2Shell();}catch(e){console.error('PK2',e);}}document.body.classList.remove('pk2');if(ui.view==='pro'&&!pk2On())document.body.classList.remove('k2');return _vpK.apply(this,arguments);};}
+Object.assign(ACT,{
+ pk2w(v){const [w,d]=String(v).split('|');ui.pk2=w;ui.pk2d=d||null;ui.kwAnim=true;render();},
+ pk2d(v){ui.pk2d=v;if(PK2[ui.pk2]&&ui.pk2==='life')ui.prLife=v;ui.kwAnim=true;render();},
+ pk2home(){ui.pk2=null;ui.pk2d=null;render();}
+});
+{const _hp=K3SPEC.home;K3SPEC.home=function(){const sp=_hp();if(sp&&pk2On())sp.onPick=k=>{ui.pk2='life';ui.pk2d=k==='look'?'look':k==='car'?'car':'home';ui.kwAnim=true;render();};return sp;};}
+{const _ppk=ACT.prTab;ACT.prTab=function(v){if(pk2On()){ui.pk2=v==='wk'?'train':v==='me'?'me':v==='lg'?'lg':v==='life'?'life':'news';ui.pk2d=null;render();return;}_ppk(v);};}
+{const st=document.createElement('style');st.textContent=`
+body.pk2 .prw.pk2w{height:100dvh;display:flex;flex-direction:column;padding:calc(6px + env(safe-area-inset-top)) 10px calc(96px + env(safe-area-inset-bottom));max-width:none}
+body.pk2 .prh{flex:none}body.land.pk2 .prw.pk2w{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+body.pk2 .k2win{top:calc(var(--hh2,64px) + 4px)}
+body.pk2 .prbar{display:none!important}body.pk2 #prtutov{bottom:calc(104px + env(safe-area-inset-bottom))!important}
+.trw{display:flex;flex-direction:column;height:100%}.trs{flex:1;min-height:200px;display:flex}.trsvg{width:100%;height:100%;max-height:calc(100dvh - 330px);min-height:230px}
+body.land .trw{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:auto 1fr;gap:4px 10px}body.land .trw>.row:first-child{grid-column:1}body.land .trs{grid-column:1;grid-row:2}body.land .trw>.card{grid-column:2;grid-row:1/3;margin:0!important}body.land .trw>.row:last-child{display:none}body.land .trsvg{max-height:none;min-height:0;height:calc(100dvh - 250px)}
+`;document.head.appendChild(st);}
+
+{const _rH2=render;render=function(){_rH2.apply(this,arguments);try{const h=document.querySelector('.pk2w .prh');if(h)document.documentElement.style.setProperty('--hh2',(h.getBoundingClientRect().bottom)+'px');}catch(e){}};}
 
 // ---------- Start ----------
 async function initFirebase(cfg){
