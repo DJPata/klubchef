@@ -197,3 +197,5 @@ export async function mount(el,spec){ensureRenderer();el.classList.add('k3on');
  if(mount.tok!==myToken)return;S.el=el;el.innerHTML='';el.appendChild(renderer.domElement);el.appendChild(S.tagBox);fit();}
 export function shoot(goal){if(!S||!S.ball)return;S.ballFly=true;const b=S.ball;const sx=b.position.x,sz=b.position.z,t0=performance.now();const tx=goal?6.7:(Math.random()>.5?7.2:6.2),tz=goal?(Math.random()-.5)*1.2:2.2;const f=()=>{const k=Math.min(1,(performance.now()-t0)/700);b.position.x=sx+(tx-sx)*k;b.position.z=sz+(tz-sz)*k;b.position.y=.2+Math.sin(k*Math.PI)*1.2;if(k<1)requestAnimationFrame(f);};f();}
 export function ok(){return !!renderer;}
+
+export function interact(b){if(S&&S.controls){if(S._ar==null)S._ar=S.controls.autoRotate;S.controls.enabled=b;S.controls.autoRotate=b?S._ar:false;}}
