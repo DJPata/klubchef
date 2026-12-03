@@ -352,6 +352,7 @@ body.prwin .prbar{display:none}
 body.hasprnav .prbar{bottom:calc(66px + env(safe-area-inset-bottom));background:none;padding-top:0;padding-bottom:6px}
 body.hasprnav .prw{padding-bottom:150px}
 body.land .kwbar{display:none}
+.tk.h,.tk.a{font-family:Inter,system-ui,sans-serif;letter-spacing:normal}
 </style>
 </head>
 <body>
@@ -4116,7 +4117,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='172',APP_RV=13;
+const APP_BUILD='173',APP_RV=13;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
@@ -6759,7 +6760,7 @@ function k2MatchCard(c){const ph=ST.phase;let inner='';
   else inner=`<div class="k2mc-t">Saisonende</div><div class="k2mc-r"><div class="k2mc-c">${crest(c,30)}<b>${esc(c.name)}</b></div></div><div class="k2mc-t">Zeit für die Bilanz</div>`;
   return `<button class="k2mc" data-a="k2g" data-v="start">${inner}</button>`;}
 function k2Nav(){const P=k2Primary();const G=k2Groups();const cur=ui.k2open?(ui.k2grp||(k2Find()||[])[0]||(ui.k2start?'start':null)):null;
-  const b=(k)=>{const [ic,n]=G[k];return `<button class="k2t ${cur===k?'on':''}" data-a="k2g" data-v="${k}"><i>${ic}</i><span>${n}</span></button>`;};
+  const U=unlGet('kc:unl');const b=(k)=>{const [ic,n,it]=G[k];if(Array.isArray(U)&&!it.some(x=>U.includes(x[1])))return `<button class="k2t" style="opacity:.55" data-a="tabLock"><i>🔒</i><span>${n}</span></button>`;const nw=ui.unlNew&&it.some(x=>x[1]===ui.unlNew);return `<button class="k2t ${cur===k?'on':''}${nw?' knew':''}" data-a="k2g" data-v="${k}"><i>${ic}</i><span>${n}</span></button>`;};
   const st=P&&!P.dis?`<button class="k2t k2start" data-a="${P.a}"${P.v!=null?` data-v="${esc(P.v)}"`:''}><i>⚽</i><span>${esc(P.t.replace(/^[▶⏩]\s*/,'').slice(0,22))}</span></button>`:`<button class="k2t k2start" data-a="k2g" data-v="start"><i>⚽</i><span>${ST.phase==='matchday'?'Spieltag':ST.phase==='halftime'?'Halbzeit':ST.phase==='seasonEnd'?'Saison':'Büro'}</span></button>`;
   return `<nav class="k2nav">${b('team')}${b('tm')}${st}${b('comp')}${b('club')}</nav>`;}
 function k2Office(c){const it=k2Groups().club[2];const idx=l=>it.findIndex(x=>x[0].startsWith(l));const hs=(l,x,y,w,h,lab)=>{const i=idx(l);if(i<0)return '';return `<g class="k2hs" data-a="k2it" data-v="club|${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="transparent"/><g transform="translate(${x+w/2},${y-4})"><rect x="-42" y="-17" width="84" height="20" rx="8" fill="#fff" stroke="#120d24" stroke-width="2"/><text y="-3" text-anchor="middle" font-size="11" font-weight="800" fill="#1b1430">${lab}</text></g></g>`;};
@@ -6785,10 +6786,10 @@ function k2DetailWin(){const f=k2Find();const G=k2Groups();let title='Spieltag',
   if(ui.k2start||!f){const t={cmatch:'Spieltag',cht:'Halbzeit',cseason:'Saisonende',zhome:'Büro',coffice:'Büro'}[ui.tab];if(t)title=t;}
   if(f&&!ui.k2start){const [gk,i]=f;title=G[gk][2][i][0];ic=k2Ic(title);back=gk;}
   const body=ui.tab==='k2boards'?k2Boards():ui.tab==='k2camp'?k2Camp():(!ui.pl&&ui.tab==='squad'&&ui.subs.squad==='sp'&&viewMode()==='cards')?k2Cards():(!ui.pl&&ui.tab==='cleague'&&(ui.subs.cleague||'tab')==='tab'&&!ui.k2full)?k2Table():(VIEWS[ui.tab]?VIEWS[ui.tab]():'');
-  return `<div class="k2win k2det"><div class="k2wh">${back?`<button class="kwb" data-a="k2g" data-v="${back}">‹</button>`:''}<div class="kwi">${ic}</div><b>${esc(title)}</b><button class="kwx" data-a="k2home">✕</button></div><div class="k2wb">${body}</div>${ui.k2start?readyBar():''}</div>`;}
+  return `<div class="k2win k2det${ui.k2start||['cht','zint'].includes(ui.tab)?' k2keep':''}"><div class="k2wh">${back?`<button class="kwb" data-a="k2g" data-v="${back}">‹</button>`:''}<div class="kwi">${ic}</div><b>${esc(title)}</b><button class="kwx" data-a="k2home">✕</button></div><div class="k2wb">${body}</div>${ui.k2start?readyBar():''}</div>`;}
 function k2Shell(){const c=myC();document.body.classList.add('k2');const sk=ui.tab+'|'+(ui.sub||'')+'|'+JSON.stringify(ui.subs||{});if(ui.k2Last!=null&&sk!==ui.k2Last&&ui.tab&&!ui.k2open){ui.k2open=true;ui.k2grp=null;ui.k2start=false;}ui.k2Last=sk;let h=header();
   h=h.replace('<div class="ttl">KLUBCHEF','<div class="ttl" style="display:flex;align-items:center;gap:6px">'+crest(c,24)+'<span style="overflow:hidden;text-overflow:ellipsis">'+esc(c.name)+'</span></div><span class="pill" style="color:#fff">'+fm(c.cash)+'</span><div style="display:none">').replace(/(<button class="ic bellb")/,`<button class="ic" data-a="k2it" data-v="${k2SetV()}" style="margin-left:6px">⚙️</button>$1`);
-  if(!document.body.classList.contains('land'))h=h.replace(/<span class="pill">S\d+<\/span>/,'');
+  if(!document.body.classList.contains('land'))h=h.replace(/<span class="pill">[^<]*<\/span>/g,'');
   if(ui.k2open&&ST.phase==='halftime'&&!ui.k2grp&&!['squad','cht'].includes(ui.tab)){ui.tab='cht';ui.k2start=true;}
   let main=`<div class="k2hub"><div class="k2l">${lvBar('⭐','Manager',mgrXP())}<div class="k3d k2scene" data-k3="club"><div class="k3hint">👆 Gebäude antippen</div></div></div><div class="k2r">${k2MatchCard(c)}<div class="k2hints">${k2Hints(c)}</div></div></div>`;
   if(ui.k2open)main+=ui.k2grp?k2GroupWin(ui.k2grp):k2DetailWin();
@@ -6816,12 +6817,12 @@ function k2Boards(){const c=myC();const n=boardSlots(c);const B=c.boards||[];con
 ACT.k2bsel=function(v){ui.k2board=+v;render();};
 // ---------- Trainingslager & Sponsorentag ----------
 function k2CampCost(c){return [0,1.5,0.8,0.4,0.2,0.1,0.05][c.lg]||0.1;}
-function k2Camp(){const c=myC();const half=ST.season+'_'+(ST.md<9?1:2);const used=c.campH===half;const cost=k2CampCost(c);const sd=c.sponDay===ST.season;const sday=r2((SPON[c.lg]||1)*0.06);
+function k2Camp(){const c=myC();const half=ST.season+'_'+(ST.md<9?1:2);const used=c.campH===half;const cost=k2CampCost(c);const sd=c.sponDay===ST.season;const sday=r2((SPON[c.lg]||1)*0.15);
   return `<div class="card"><div class="row"><b>⛺ Trainingslager</b>${inf('Einmal pro Halbserie: Deine Spieler bekommen +15 % Frische und +1 Moral – ideal vor wichtigen Spielen.')}<span class="sp"></span><span class="pill">${used?'genutzt':'verfügbar'}</span></div><div class="small" style="margin:6px 0 10px">Kosten ${fm(cost)} · +15 % Frische für alle · +1 Moral</div><button class="btn pri block" data-a="k2campGo" ${used||c.cash<cost||ST.phase==='halftime'?'disabled':''}>${used?'Diese Halbserie schon genutzt':c.cash<cost?'Zu wenig Geld':'⛺ Trainingslager buchen'}</button></div>
   <div class="card"><div class="row"><b>🤝 Sponsorentag</b>${inf('Einmal pro Saison: Deine Spieler machen Autogramme und Fotos für den Sponsor. Bringt Geld, kostet aber Frische.')}<span class="sp"></span><span class="pill">${sd?'erledigt':'offen'}</span></div><div class="small" style="margin:6px 0 10px">+${fm(sday)} · −10 % Frische für alle</div><button class="btn block" data-a="k2sdayGo" ${sd||ST.phase==='halftime'?'disabled':''}>${sd?'Diese Saison schon gemacht':'🤝 Sponsorentag veranstalten'}</button></div>`;}
 Object.assign(ACT,{
  k2campGo(){const c=myC();const half=ST.season+'_'+(ST.md<9?1:2);const cost=k2CampCost(c);if(c.campH===half||c.cash<cost)return;if(!conf('camp'))return toast('Nochmal tippen zum Buchen');c.cash=r2(c.cash-cost);c.campH=half;for(const p of c.squad)p.fr=Math.min(100,(p.fr==null?100:p.fr)+15);c.moral=Math.min(5,(c.moral||3)+1);feed(ST,`⛺ ${c.name} bezieht ein Trainingslager.`);saveCareer();toast('⛺ Trainingslager: +15 % Frische, +1 Moral',true);render();},
- k2sdayGo(){const c=myC();if(c.sponDay===ST.season)return;if(!conf('sday'))return toast('Nochmal tippen zum Bestätigen');const g=r2((SPON[c.lg]||1)*0.06);c.cash=r2(c.cash+g);c.sponDay=ST.season;for(const p of c.squad)p.fr=Math.max(30,(p.fr==null?100:p.fr)-10);feed(ST,`🤝 Sponsorentag bei ${c.name}: +${fm(g)}.`);saveCareer();toast('🤝 Sponsorentag: +'+fm(g),true);render();}
+ k2sdayGo(){const c=myC();if(c.sponDay===ST.season)return;if(!conf('sday'))return toast('Nochmal tippen zum Bestätigen');const g=r2((SPON[c.lg]||1)*0.15);c.cash=r2(c.cash+g);c.sponDay=ST.season;for(const p of c.squad)p.fr=Math.max(30,(p.fr==null?100:p.fr)-10);feed(ST,`🤝 Sponsorentag bei ${c.name}: +${fm(g)}.`);saveCareer();toast('🤝 Sponsorentag: +'+fm(g),true);render();}
 });
 {const st=document.createElement('style');st.textContent=`
 body.k2{overflow:hidden;height:100dvh}body.k2 #app{max-width:none;height:100dvh;display:flex;flex-direction:column;padding:0 10px calc(96px + env(safe-area-inset-bottom))}
@@ -6853,7 +6854,7 @@ body.land .k2win{left:calc(10px + env(safe-area-inset-left));right:calc(10px + e
 .k2office{width:100%;max-height:62vh;display:block;border-radius:14px;border:3px solid var(--line)}.k2hs{cursor:pointer}.k2hs:hover rect:first-child{fill:rgba(255,255,255,.12)}
 body.k2 header .clubbar{display:none}body.land .k2wbg{flex-direction:row;align-items:stretch;gap:10px;overflow:hidden;padding:8px 10px}body.land .k2office{height:100%;max-height:none;width:auto;margin:0 auto;flex:none}body.land .k2chips{display:grid;grid-template-columns:1fr 1fr;align-content:center;margin:0;flex:1}
 .k2chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}.k2chip{border:2px solid var(--line);box-shadow:0 2px 0 var(--line);border-radius:12px;background:#3b3470;color:#fff;font-weight:800;font-size:12px;padding:7px 10px;cursor:pointer}
-body.k2 .k2det .card{margin:8px 0}body.k2 #tutov{bottom:calc(104px + env(safe-area-inset-bottom))!important;z-index:60}
+body.k2 .k2det .card{margin:8px 0}body.k2 .k2keep .subnav{display:flex!important;position:static!important;top:auto!important;margin:6px 0!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}body.k2 #tutov{bottom:calc(104px + env(safe-area-inset-bottom))!important;z-index:60}
 `;document.head.appendChild(st);}
 
 // Kader als Karten zum Blättern
@@ -6948,6 +6949,15 @@ body.land .trw{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:a
 `;document.head.appendChild(st);}
 
 {const _rH2=render;render=function(){_rH2.apply(this,arguments);try{const h=document.querySelector('.pk2w .prh');if(h)document.documentElement.style.setProperty('--hh2',(h.getBoundingClientRect().bottom)+'px');}catch(e){}};}
+
+// Halbzeit: Spielfeld statt langer Liste
+{const _cht=VIEWS.cht;VIEWS.cht=function(){if(!k2On()||sub('cht')!=='e')return _cht.apply(this,arguments);const _lc=luCard;luCard=function(){return `<details class="card k2det2"><summary><b>🔄 Bank & Einwechslungen</b> <span class="tiny mut">antippen zum Öffnen</span></summary>${_lc.apply(this,arguments)}</details>`;};try{return _cht.apply(this,arguments);}finally{luCard=_lc;}};}
+
+// Lange Listen in Fenstern seitenweise statt scrollen
+function k2Paginate(){const wb=document.querySelector('.k2det .k2wb');if(!wb)return;const m=new Map();wb.querySelectorAll('.pl').forEach(r=>{const p=r.parentElement;m.set(p,(m.get(p)||[]).concat([r]));});let par=null,rows=[];for(const [p,rs] of m)if(rs.length>rows.length){par=p;rows=rs;}if(!par||rows.length<=8)return;rows.forEach(r=>r.style.display='');const wr=wb.getBoundingClientRect(),r0=rows[0].getBoundingClientRect();const rh=Math.max(40,r0.height);const per=Math.max(4,Math.floor((wr.bottom-r0.top+wb.scrollTop-64)/rh));const pages=Math.ceil(rows.length/per);const key=ui.tab+(ui.subs[ui.tab]||'')+(ui.sub||'');if(ui.k2lpK!==key){ui.k2lpK=key;ui.k2lp=0;}ui.k2lp=Math.min(Math.max(0,ui.k2lp||0),pages-1);
+  rows.forEach((r,i)=>{r.style.display=Math.floor(i/per)===ui.k2lp?'':'none';});if(pages>1){const d=document.createElement('div');d.className='row';d.style.cssText='justify-content:center;gap:14px;margin:10px 0 2px';d.innerHTML=`<button class="kwb" data-a="k2lp" data-v="-1" ${ui.k2lp?'':'disabled'}>‹</button><b>${ui.k2lp+1} / ${pages}</b><button class="kwb" data-a="k2lp" data-v="1" ${ui.k2lp<pages-1?'':'disabled'}>›</button>`;par.appendChild(d);}}
+ACT.k2lp=function(v){ui.k2lp=(ui.k2lp||0)+(+v);render();};
+{const _rPg=render;render=function(){_rPg.apply(this,arguments);try{if(document.body.classList.contains('k2'))k2Paginate();}catch(e){console.error(e);}};}
 
 // ---------- Start ----------
 async function initFirebase(cfg){
