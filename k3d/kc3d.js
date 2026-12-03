@@ -147,7 +147,7 @@ async function sceneClub(D){const st=Math.max(1,Math.min(5,D.up.stadium||1)),tr=
  g.add(await model('pavement-fountain',-.4,6.6,1.4));
  for(const [x,z,s] of [[-10,-9.2,1.6],[-9.6,-6.2,1.5],[-1,-9.6,1.5],[3.6,-9.6,1.6],[7,-9.6,1.4],[10,3,1.5],[10,6,1.6],[-10,10,1.4]])g.add(await model(Math.random()>.5?'grass-trees-tall':'grass-trees',x,z,s,Math.random()*6));
  if(B.stadium){const c=crane();c.position.set(6.6,0,-4.5);g.add(c);}
- const lv=(k,l,nm2,pos)=>tag(`<em>Lv ${l}</em>${nm2}${B[k]?' 🏗️':''}${D.can&&D.can[k]?' <i>⬆</i>':''}`,pos,D.can&&D.can[k]?'up':'').addEventListener('click',()=>S.spec.onPick&&S.spec.onPick(k));
+ const lv=(k,l,nm2,pos)=>tag(`<em>Lv ${l}</em>${nm2}${B[k]?' 🏗️':''}${D.can&&D.can[k]?' <i>⬆</i>':''}`.replace(/<\/em>[^<🏗]*/,'</em>'+({stadium:'🏟️',training:'🏋️',youth:'🎓',analysis:'📊',scouting:'🔭',merch:'🛍️'}[k]||'')),pos,D.can&&D.can[k]?'up':'').addEventListener('click',()=>S.spec.onPick&&S.spec.onPick(k));
  lv('stadium',st,'Stadion',[1.2,rows*.32+1.6,-4.6]);lv('training',tr,'Training',[-7.6,1.2,7.6]);lv('youth',yo,'NLZ',[2.6,2.6+yo*.25,8.2]);lv('analysis',an,'Analyse',[6.8,2.4+an*.3,7.4]);lv('scouting',sc,'Scouting',[8.4,1.8,-6.8]);lv('merch',nm,'Fanshop',[-2.2,1.6,8.4]);
  S.controls.autoRotate=true;}
 
@@ -165,7 +165,7 @@ async function sceneHome(D){await Promise.all(['building-small-a','building-smal
  const fg=new THREE.Group();fg.add(figure(D.look||{}));fg.position.set(-.4,0,2.0);fg.scale.setScalar(1.45);fg.userData.pick='look';g.add(fg);
  S.anim.push(t=>{fg.rotation.y=Math.sin(t*.6)*.45+.25;const hd=fg.children[0].userData.head;if(hd)hd.rotation.y=Math.sin(t*1.3)*.15;});
  S.controls.target.set(0,.8,0);S.controls.autoRotate=false;
- tag('🏠 Wohnen',[-2.6,3.4,-2.6]).addEventListener('click',()=>S.spec.onPick&&S.spec.onPick('home'));tag('🚗 Auto',[2.8,1.6,.6]).addEventListener('click',()=>S.spec.onPick&&S.spec.onPick('car'));tag('👤 Aussehen',[-.4,3.4,2.0]).addEventListener('click',()=>S.spec.onPick&&S.spec.onPick('look'));}
+ tag('🏠',[-2.6,3.4,-2.6]).addEventListener('click',()=>S.spec.onPick&&S.spec.onPick('home'));tag('🚗',[2.8,1.6,.6]).addEventListener('click',()=>S.spec.onPick&&S.spec.onPick('car'));tag('👕',[-.4,3.4,2.0]).addEventListener('click',()=>S.spec.onPick&&S.spec.onPick('look'));}
 
 // ---------- Szene: Figur allein (Aussehen) ----------
 async function sceneLook(D){Object.assign(S,setup(false,2.2,1.0));const g=new THREE.Group();S.scene.add(g);const base=cyl(1.1,1.2,.25,'#5a3fd6',0,-.13,0,32);g.add(base);g.add(cyl(1.0,1.0,.02,'#8b6cff',0,.0,0,32));

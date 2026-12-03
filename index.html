@@ -4118,7 +4118,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='178',APP_RV=13;
+const APP_BUILD='179',APP_RV=13;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
@@ -7054,6 +7054,52 @@ Object.assign(ACT,{
 {const _pt2=prTutEnd;prTutEnd=function(){_pt2();try{if(PRO.p.posFree&&pk2On()){ui.pk2='me';ui.pk2d='tree';render();}}catch(e){}};}
 
 {const st=document.createElement('style');st.textContent=`body.land .trw{display:grid!important;grid-template-columns:1.3fr 1fr;grid-template-rows:auto auto 1fr;gap:4px 10px}body.land .trw>*{grid-column:1}body.land .trw>.card{grid-column:2;grid-row:1/4;margin:0!important;align-self:start}body.land .trs{height:calc(100dvh - 205px)!important}body.land .trpan svg{width:100%!important;height:auto!important}`;document.head.appendChild(st);}
+
+// ================= Build 179: weniger Text, große Symbole, Kleiderschrank =================
+const ATTI={sch:'⚽',pas:'🎯',dri:'🌀',tem:'⚡',zwk:'🛡️',int:'🧠'};
+{const _vt2=prVTree;prVTree=function(){let h=_vt2();
+  for(const k in ATTN){const ab=ATTN[k].slice(0,3);h=h.split(`font-weight="900" fill="#fff">${ab}</text>`).join(`font-weight="900" fill="#fff">${ATTI[k]}</text>`).split(`font-weight="900" fill="#1b1430">${ab}</text>`).join(`font-weight="900" fill="#1b1430">${ATTI[k]}</text>`);}
+  h=h.replace(/font-size="14" font-weight="900" fill="(#fff|#1b1430)">/g,'font-size="22" font-weight="900" fill="$1">');
+  const ic=['⚽','⚡','🧠','🧱','🛡️'];for(let c=0;c<5;c++)h=h.replace(new RegExp(`font-size="13" font-weight="900" fill="${T2COL[c]}">[^<]*</text>`),`font-size="22" font-weight="900" fill="${T2COL[c]}">${ic[c]}</text>`);
+  h=h.replace(/<div class="small mut">👆 Tippe ein Feld an\.[^<]*<\/div>/,'<div class="small mut" style="text-align:center">👆</div>').replace(/<div class="tiny" style="margin:4px 0;color:#ffc93c">Verteile deine Startpunkte[^<]*<\/div>/,'');
+  h=h.replace(/(Jeder Punkt: \+1 [^(]*)\(aktuell (\d+)\)\./,'$2 → +1').replace(/\. Danach unter Ich › Spielstile aktivieren\./,'');
+  return h;};}
+// Kleiderschrank
+function prVLook(){const p=PRO.p;const L=prLookFix(p);const own=p.own;const slot=ui.wSlot||'hair';
+  const cur={hair:'💇',face:'🧑',top:PRTOP[L.top].d?'💎':'👕',bot:'👖',shoe:'👟',tat:'🖋️'};
+  const sl=(k)=>`<button class="wsl ${slot===k?'on':''}" data-a="wSlot" data-v="${k}"><i>${cur[k]}</i><b style="background:${k==='hair'?PRHC[L.hc||0]:k==='face'?PRSKIN[L.skin||0]:k==='top'?(PRTOP[L.top].c||PRCOL[L.tcol||0]):k==='bot'?(PRBOT[L.bot].c||PRCOL[L.bcol||0]):k==='shoe'?(L.shoe===2?'#d4af37':PRBOOT[L.boot||0]):'transparent'}"></b>${k==='tat'&&Object.values(L.tats||{}).some(Boolean)?'<em>✓</em>':''}</button>`;
+  const tile=(act,v,icon,label,on,price)=>`<button class="wop ${on?'on':''}" data-a="${act}" data-v="${v}"><i>${icon}</i><span>${esc(label)}</span>${price?`<em>🔒 ${prE(price)}</em>`:''}</button>`;
+  const dots=(key,arr,lockF)=>`<div class="wdots">${arr.map((c,i)=>{const lk=lockF&&lockF(i);return `<button class="wdot ${L[key]===i?'on':''}" data-a="prLook" data-v="${key}|${i}" style="background:${c}">${lk&&!own[lk]?'🔒':''}</button>`;}).join('')}</div>`;
+  let opts='';
+  if(slot==='hair'){const HI=['💇','💁','👨‍🦲','🌀','🥯','🦔','🦁'];opts=`<div class="wgrid">${PRHAIR.map((n,i)=>tile('prLook','hair|'+i,HI[i],n,L.hair===i,i>=3&&!own['h'+i]?PRSHOP['h'+i].p:0)).join('')}${tile('prLook','band|'+(L.band?0:1),'🎽','Stirnband',!!L.band,!own.band?PRSHOP.band.p:0)}</div>${dots('hc',PRHC,i=>i===6?'hc6':null)}`;}
+  else if(slot==='face'){const BI=['🙂','🧔‍♂️','🧔','👨'];opts=`<div class="wgrid">${PRBEARD.map((n,i)=>tile('prLook','beard|'+i,BI[i],n,L.beard===i,0)).join('')}</div>${dots('skin',PRSKIN)}`;}
+  else if(slot==='top'){const TI=['👕','🥼','🧥','🎽','👔','🧥','🩱','✨','🧥'];opts=`<div class="wgrid">${PRTOP.map((t,i)=>tile('prCloth','top|'+i,TI[i],t.n,L.top===i,t.p&&!own['t'+i]?t.p:0)).join('')}</div>${PRTOP[L.top].c?'':dots('tcol',PRCOL)}`;}
+  else if(slot==='bot'){const BI=['🩳','👖','🏃','👖','⚽','💎'];opts=`<div class="wgrid">${PRBOT.map((t,i)=>tile('prCloth','bot|'+i,BI[i],t.n,L.bot===i,t.p&&!own['b'+i]?t.p:0)).join('')}</div>${PRBOT[L.bot].c?'':dots('bcol',PRCOL)}`;}
+  else if(slot==='shoe'){const SI=['👟','👟','✨'];opts=`<div class="wgrid">${PRSHO.map((t,i)=>tile('prCloth','shoe|'+i,SI[i],t.n,L.shoe===i,t.p&&!own['s'+i]?t.p:0)).join('')}</div>${L.shoe===0?dots('boot',PRBOOT,i=>i===5?'b5':i===6?'b6':null):''}`;}
+  else{const pl=ui.prTatP||'la';const PI={la:'💪',ra:'🦾',neck:'🧣',chest:'🫁',hand:'✋',leg:'🦵'};const MI=['🚫','〰️','🌹','🔢','🦁','⭐','🛡️','🐉'];const cu=L.tats[pl]||0;
+    opts=`<div class="wdots" style="gap:6px">${PRTATP.map(([k])=>`<button class="wop sm ${pl===k?'on':''}" data-a="prTatP" data-v="${k}"><i>${PI[k]}</i>${L.tats[k]?'<em style="position:absolute;top:2px;right:4px">✓</em>':''}</button>`).join('')}</div><div class="wgrid">${PRTATM.map((t,i)=>{if(t&&t.arm&&pl!=='la'&&pl!=='ra')return '';return tile('prTat',pl+'|'+i,MI[i],i?t.n:(cu?'Lasern':'Ohne'),cu===i,i&&cu!==i?t.p:(!i&&cu?PRTATM[cu].p*2:0)).replace('🔒 ','💶 ');}).join('')}</div>`;}
+  return `<div class="wbox"><div class="wcol">${sl('hair')}${sl('face')}${sl('top')}</div><div class="k3d" data-k3="look" style="flex:1;height:290px">${prBody(p,'casual',150)}</div><div class="wcol">${sl('bot')}${sl('shoe')}${sl('tat')}</div></div><div class="wmus">💪 ${PRMUSN[prMusSt(p)]} ${[0,1,2,3].map(i=>`<i style="background:${i<=prMusSt(p)?'var(--acc)':'#1a1533'}"></i>`).join('')}</div><div class="card" style="margin-top:8px;padding:10px">${opts}</div>`;}
+ACT.wSlot=function(v){ui.wSlot=v;render();};
+{const st=document.createElement('style');st.textContent=`
+.k2t:not(.k2start) span{display:none}.k2t:not(.k2start) i{font-size:40px!important}body.land .k2t:not(.k2start) i{font-size:32px!important}
+.k2start span{font-size:15px}.k2start i{font-size:30px}
+.wbox{display:flex;gap:8px;align-items:stretch}.wcol{display:flex;flex-direction:column;gap:8px;justify-content:center}
+.wsl{position:relative;width:66px;height:66px;border-radius:16px;border:3px solid var(--line);box-shadow:0 3px 0 var(--line);background:linear-gradient(180deg,#5a4bc0,#3d3290);cursor:pointer;padding:0}
+.wsl.on{background:linear-gradient(180deg,#ffe36b,#ffb21f)}.wsl i{font-style:normal;font-size:32px}.wsl b{position:absolute;right:4px;bottom:4px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line)}.wsl em{position:absolute;right:4px;top:2px;font-style:normal;color:#3fe0a0;font-weight:900}
+.wmus{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:6px;font-weight:800;font-size:13px}.wmus i{width:22px;height:7px;border-radius:4px;display:inline-block;border:1px solid var(--line)}
+.wgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}body.land .wgrid{grid-template-columns:repeat(7,1fr)}
+.wop{position:relative;border:3px solid var(--line);box-shadow:0 3px 0 var(--line);border-radius:14px;background:linear-gradient(180deg,#4a4290,#332c6e);color:#fff;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;cursor:pointer;min-height:70px;justify-content:center}
+.wop.on{background:linear-gradient(180deg,#ffe36b,#ffb21f);color:#2a1800}.wop i{font-style:normal;font-size:28px}.wop span{font-size:10px;font-weight:800;line-height:1.1;text-align:center}.wop em{font-style:normal;font-size:9px;color:#ffc93c;font-weight:800}.wop.on em{color:#7a4a00}
+.wop.sm{min-height:46px;width:52px}.wop.sm i{font-size:24px}
+.wdots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}.wdot{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);box-shadow:0 2px 0 var(--line);cursor:pointer;font-size:12px;padding:0}.wdot.on{outline:3px solid #ffc93c;outline-offset:1px}
+`;document.head.appendChild(st);}
+// Ich-Kacheln, Liga etc.: Untertitel kürzer
+{const _ps2=pk2Shell;pk2Shell=function(){let h=_ps2();h=h.replace(/<div class="k3hint">[^<]*<\/div>/g,'');return h;};}
+{const _ks=k2Shell;k2Shell=function(){let h=_ks();h=h.replace(/<div class="k3hint">[^<]*<\/div>/g,'');return h;};}
+
+{const _ks2=k2Shell;k2Shell=function(){let h=_ks2();return h.replace(/(<button class="k2t k2start"[^>]*><i>[^<]*<\/i><span>)[^<]*(<\/span>)/,'$1START$2');};}
+{const _ps3=pk2Shell;pk2Shell=function(){let h=_ps3();return h.replace(/(<button class="k2t k2start"[^>]*><i>⚽<\/i><span>)[^<]*(<\/span>)/,'$1START$2');};}
+{const st=document.createElement('style');st.textContent=`.k2start span{font-family:'Lilita One',sans-serif;font-weight:400;font-size:22px!important;letter-spacing:1px}.k3tag{font-size:16px;padding:3px 6px}`;document.head.appendChild(st);}
 
 // ---------- Start ----------
 async function initFirebase(cfg){
