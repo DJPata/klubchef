@@ -4117,7 +4117,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='173',APP_RV=13;
+const APP_BUILD='174',APP_RV=13;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
@@ -6737,7 +6737,7 @@ function lvCheck(){try{if(ui.view==='game'&&ST&&ST.career&&myC()&&ST.phase!=='lo
 {const _rL=render;render=function(){_rL.apply(this,arguments);lvCheck();};}
 // Level-Balken im Hauptbildschirm
 for(const vk of ['cmatch','coffice','cseason']){if(!VIEWS[vk])continue;const _v=VIEWS[vk];VIEWS[vk]=function(){let h=_v.apply(this,arguments);try{if(!ST||!ST.career)return h;const tabs=tabsFor()||[];if(k2On()||!tabs[0]||tabs[0][0]!==vk||ui.tab!==vk)return h;h=lvBar('⭐','Manager',mgrXP())+h;}catch(e){}return h;};}
-{const _pw=prVWeek;prVWeek=function(){return lvBar('⭐','Profi',proXP())+_pw.apply(this,arguments);};}
+{const _pw=prVWeek;prVWeek=function(){return (pk2On()?'':lvBar('⭐','Profi',proXP()))+_pw.apply(this,arguments);};}
 {const st=document.createElement('style');st.textContent=`.klv{display:flex;align-items:center;gap:10px;margin:10px 0 0;padding:8px 12px;border-radius:16px;background:linear-gradient(180deg,#3b3470,#2e2858);border:3px solid var(--line);box-shadow:0 4px 0 var(--line)}.klv b{font-size:13px;text-shadow:var(--olt)}
 .klvs{width:40px;height:40px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Lilita One',sans-serif;font-size:20px;color:#3a2400;background:radial-gradient(circle at 35% 30%,#fff3a8,#ffc93c 55%,#e09a10);border:3px solid var(--line);box-shadow:0 3px 0 var(--line)}
 .klvb{height:10px;border-radius:6px;background:#1a1533;border:2px solid var(--line);margin-top:4px;overflow:hidden}.klvb i{display:block;height:100%;background:linear-gradient(90deg,#ffe36b,#ffb21f);box-shadow:0 0 8px #ffcf3b}
@@ -6958,6 +6958,10 @@ function k2Paginate(){const wb=document.querySelector('.k2det .k2wb');if(!wb)ret
   rows.forEach((r,i)=>{r.style.display=Math.floor(i/per)===ui.k2lp?'':'none';});if(pages>1){const d=document.createElement('div');d.className='row';d.style.cssText='justify-content:center;gap:14px;margin:10px 0 2px';d.innerHTML=`<button class="kwb" data-a="k2lp" data-v="-1" ${ui.k2lp?'':'disabled'}>‹</button><b>${ui.k2lp+1} / ${pages}</b><button class="kwb" data-a="k2lp" data-v="1" ${ui.k2lp<pages-1?'':'disabled'}>›</button>`;par.appendChild(d);}}
 ACT.k2lp=function(v){ui.k2lp=(ui.k2lp||0)+(+v);render();};
 {const _rPg=render;render=function(){_rPg.apply(this,arguments);try{if(document.body.classList.contains('k2'))k2Paginate();}catch(e){console.error(e);}};}
+
+{const _vs=VIEWS.settings;VIEWS.settings=function(){const off=LS.get('kc:k2off',false),n3=LS.get('kc:no3d',false);return `<div class="card"><div class="row"><b>🧩 Ansicht</b>${inf('Kacheln: neue Ansicht mit Hauptbildschirm, 5 großen Kacheln und Fenstern. Klassisch: die alte Ansicht mit langen Seiten. 3D aus: spart Akku auf älteren Handys.')}<span class="sp"></span><div class="chips" style="gap:4px"><span class="chip ${off?'':'on'}" data-a="k2mode" data-v="0">Kacheln</span><span class="chip ${off?'on':''}" data-a="k2mode" data-v="1">Klassisch</span></div></div><div class="row" style="margin-top:8px"><span class="small">3D-Grafik</span><span class="sp"></span><div class="chips" style="gap:4px"><span class="chip ${n3?'':'on'}" data-a="k3mode" data-v="0">An</span><span class="chip ${n3?'on':''}" data-a="k3mode" data-v="1">Aus</span></div></div></div>`+_vs.apply(this,arguments);};}
+ACT.k2mode=function(v){LS.set('kc:k2off',v==='1');ui.k2open=false;document.body.classList.remove('k2','pk2');render();};
+ACT.k3mode=function(v){LS.set('kc:no3d',v==='1');location.reload();};
 
 // ---------- Start ----------
 async function initFirebase(cfg){
