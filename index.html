@@ -4118,7 +4118,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='182',APP_RV=13;
+const APP_BUILD='183',APP_RV=13;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
@@ -6184,7 +6184,7 @@ function prVLife(){const p=PRO.p;const s=ui.prLife||'home';let h=`<div class="ch
   if(s==='home'){const H=PRHOME[p.home];h+=`<div class="card"><div class="row"><b>🏠 ${H.n}</b><span class="sp"></span><span class="pill">Stufe ${p.home}/5</span></div><div class="k3d" data-k3="home" style="height:300px;margin-top:6px">${prHomeSvg(p.home)}</div><div class="small" style="margin-top:6px">${H.b}</div><div class="tiny mut">Miete ${prE(H.rent)}/Woche</div></div>`;
     if(p.home<5){const N=PRHOME[p.home+1];h+=`<div class="card"><b>⬆️ Umziehen: ${N.n}</b><div class="small" style="margin:4px 0">${N.b}</div><div class="tiny mut">Kaution ${prE(N.dep)} · Miete ${prE(N.rent)}/Woche</div><button class="btn ok block" style="margin-top:8px" data-a="prHome" ${p.money<N.dep?'disabled':''}>${p.money<N.dep?'Zu wenig Geld':'Umziehen'}</button></div>`;}
     if(p.home>1)h+=`<div class="card"><button class="btn block" data-a="prHomeDown">${cl('prHD','⬇️ In eine kleinere Wohnung ziehen','Wirklich?')}</button></div>`;}
-  else if(s==='car'){h+=`<div class="card"><b>${p.car?'🚗':'🚲'} ${PRCARS[p.car].n}</b><div class="k3d" data-k3="car" style="height:220px;margin-top:6px">${prCarSvg(p.car,(prMyClub()||{}).color,prTune())}</div></div>`+prVTune();h+=`<div class="card">${PRCARS.map((c,i)=>i<=p.car?'':`<div class="row small" style="padding:6px 0;border-top:1px solid var(--line);gap:8px"><div style="width:90px">${prCarSvg(i,(prMyClub()||{}).color)}</div><b style="flex:1">${c.n}</b><span>${prE(c.p)}</span><button class="btn sm" style="margin-left:8px" data-a="prCar" data-v="${i}" ${p.money<c.p?'disabled':''}>Kaufen</button></div>`).join('')||'<div class="small mut">Du fährst schon das Beste.</div>'}<div class="tiny mut" style="margin-top:6px">Ein schickes Auto bringt Fans & Medien.</div></div>`;}
+  else if(s==='car'){h+=`<div class="card"><b>${p.car?'🚗':'🚲'} ${PRCARS[p.car].n}</b><div class="k3d" data-k3="car" style="height:220px;margin-top:6px">${prCarSvg(p.car,(prMyClub()||{}).color,prTune())}</div></div>`+prVTune();h+=prVDealer();}
   else if(s==='edu'){h+=prVEdu();}
   else if(s==='look'){h+=prVLook();}
   else{h+=`<div class="card"><b>🏆 Trophäenwand</b>${p.trophies.map(t=>`<div class="small" style="padding:4px 0">🏆 ${esc(t)}</div>`).join('')||'<div class="small mut">Noch keine Titel.</div>'}<h4>Auszeichnungen</h4>${p.awards.map(t=>`<div class="small" style="padding:4px 0">🏅 ${esc(t)}</div>`).join('')||'<div class="small mut">Noch keine.</div>'}</div>`;
@@ -6551,7 +6551,7 @@ function prMusSt(p){const b=clamp(((prAtt(p,'zwk')+prAtt(p,'tem'))/2-35)*1.2,0,6
 const PRCOL=['#1a1a1a','#ffffff','#7d848b','#1d3fa8','#e5484d','#3fd0a0','#f5c542','#9b59b6'];
 const PRTOP=[{n:'T-Shirt',p:0},{n:'Langarm',p:80},{n:'Hoodie',p:250},{n:'Trikot',p:0},{n:'Langarm-Trikot',p:150},{n:'Trainingsjacke',p:300},{n:'Unterhemd',p:50},{n:'Gold-Hoodie',p:8000,d:1,c:'#d4af37'},{n:'Lederjacke',p:12000,d:1,c:'#222'}];
 const PRBOT=[{n:'Kurze Hose',p:0},{n:'Lange Hose',p:100},{n:'Jogginghose',p:150},{n:'Jeans',p:200},{n:'Trikothose',p:0},{n:'Designer-Jeans',p:5000,d:1,c:'#1c2a4a'}];
-const PRSHO=[{n:'Fußballschuhe',p:0},{n:'Sneaker',p:300},{n:'Gold-Sneaker',p:20000,d:1}];
+const PRSHO=[{n:'Fußballschuhe',p:0},{n:'Sneaker',p:300},{n:'Gold-Sneaker',p:20000,d:1},{n:'High-Top',p:450}];
 const PRTATP=[['la','Linker Arm'],['ra','Rechter Arm'],['neck','Hals'],['chest','Brust'],['hand','Hand'],['leg','Bein']];
 const PRTATM=[null,{n:'Tribal',p:400},{n:'Rose',p:500},{n:'Rückennummer',p:200},{n:'Löwe',p:1200},{n:'Sterne',p:300},{n:'Wappen',p:600},{n:'Sleeve',p:2000,arm:1}];
 function prLookFix(p){const L=p.look=p.look||{};if(L.top==null){L.top=0;L.tcol=1;L.bot=0;L.bcol=0;L.shoe=0;}if(!L.tats){L.tats={};if(L.tat){L.tats.ra=7;L.tat=0;}}p.own=p.own||{};return L;}
@@ -6666,7 +6666,7 @@ let K3=null,K3fail=false,K3p=null;
 function k3Off(){return LS.get('kc:no3d',false);}
 function k3Load(){if(K3)return Promise.resolve(K3);if(K3fail||k3Off())return Promise.resolve(null);return K3p||(K3p=import('./k3d/kc3d.js').then(m=>K3=m).catch(e=>{K3fail=true;console.warn('3D nicht verfügbar',e);return null;}));}
 function k3Look(p,mode){const L=prLookFix(p);const kit=mode==='kit';const club=(prMyClub()||{}).color||'#3fd0a0';const top=kit?3:L.top,bot=kit?4:L.bot,shoe=kit?0:L.shoe;
-  return {skin:PRSKIN[L.skin||0],hair:PRHC[L.hc||0],hairStyle:L.hair||0,beard:L.beard||0,band:!!L.band,top:{type:top,col:kit?club:(PRTOP[top].c||PRCOL[L.tcol||0])},bot:{type:bot,col:kit?club:(PRBOT[bot].c||(bot===3&&L.bcol==null?'#3b5b8c':PRCOL[L.bcol||0]))},shoe:{type:shoe,col:shoe===2?'#d4af37':shoe===1?PRCOL[L.tcol===1?3:(L.tcol||0)]:PRBOOT[L.boot||0]},tats:Object.assign({},L.tats||{}),mus:prMusSt(p),num:(p.pos.length*7)%30+7,club};}
+  return {skin:PRSKIN[L.skin||0],hair:PRHC[L.hc||0],hairStyle:L.hair||0,beard:L.beard||0,band:!!L.band,top:{type:top,col:kit?club:(PRTOP[top].c||PRCOL[L.tcol||0])},bot:{type:bot,col:kit?club:(PRBOT[bot].c||(bot===3&&L.bcol==null?'#3b5b8c':PRCOL[L.bcol||0]))},shoe:{type:shoe,col:shoe===2?'#d4af37':shoe===0?PRBOOT[L.boot||0]:PRCOL[L.scol!=null?L.scol:(L.tcol===1?3:(L.tcol||0))]},tats:Object.assign({},L.tats||{}),mus:prMusSt(p),num:(p.pos.length*7)%30+7,club};}
 const K3SPEC={
  club(){const c=myC();if(!c)return null;const up={stadium:c.up.stadium||1,training:c.up.training||1,youth:c.up.youth||1,analysis:c.up.analysis||1,scouting:c.up.scouting||1};const can={};try{for(const [k] of FAC)can[k]=facCan(c,k);}catch(e){}const builds={};for(const k in (c.builds||{}))if(c.builds[k])builds[k]=1;
    const data={up,merch:(c.merch||[]).length,color:c.color||'#1f7a4f',builds,can,short:(c.short||c.name||'KC').replace(/[^A-Za-zÄÖÜäöü]/g,'').slice(0,3).toUpperCase()};return {scene:'club',key:'club'+JSON.stringify(data),data,onPick:k=>{if(k&&ACT.facil)ACT.facil(k);}};},
@@ -7075,7 +7075,7 @@ function prVLook(){const p=PRO.p;const L=prLookFix(p);const own=p.own;const slot
   else if(slot==='face'){const BI=['🙂','🧔‍♂️','🧔','👨'];opts=`<div class="wgrid">${PRBEARD.map((n,i)=>tile('prLook','beard|'+i,BI[i],n,L.beard===i,0)).join('')}</div>${dots('skin',PRSKIN)}`;}
   else if(slot==='top'){const TI=['👕','🥼','🧥','🎽','👔','🧥','🩱','✨','🧥'];opts=`<div class="wgrid">${PRTOP.map((t,i)=>tile('prCloth','top|'+i,TI[i],t.n,L.top===i,t.p&&!own['t'+i]?t.p:0)).join('')}</div>${PRTOP[L.top].c?'':dots('tcol',PRCOL)}`;}
   else if(slot==='bot'){const BI=['🩳','👖','🏃','👖','⚽','💎'];opts=`<div class="wgrid">${PRBOT.map((t,i)=>tile('prCloth','bot|'+i,BI[i],t.n,L.bot===i,t.p&&!own['b'+i]?t.p:0)).join('')}</div>${PRBOT[L.bot].c?'':dots('bcol',PRCOL)}`;}
-  else if(slot==='shoe'){const SI=['👟','👟','✨'];opts=`<div class="wgrid">${PRSHO.map((t,i)=>tile('prCloth','shoe|'+i,SI[i],t.n,L.shoe===i,t.p&&!own['s'+i]?t.p:0)).join('')}</div>${L.shoe===0?dots('boot',PRBOOT,i=>i===5?'b5':i===6?'b6':null):''}`;}
+  else if(slot==='shoe'){const SI=['⚽','👟','✨','🥾'];opts=`<div class="wgrid">${PRSHO.map((t,i)=>tile('prCloth','shoe|'+i,SI[i],t.n,L.shoe===i,t.p&&!own['s'+i]?t.p:0)).join('')}</div>${L.shoe===0?dots('boot',PRBOOT,i=>i===5?'b5':i===6?'b6':null):L.shoe!==2?dots('scol',PRCOL):''}`;}
   else{const pl=ui.prTatP||'la';const PI={la:'💪',ra:'🦾',neck:'🧣',chest:'🫁',hand:'✋',leg:'🦵'};const MI=['🚫','〰️','🌹','🔢','🦁','⭐','🛡️','🐉'];const cu=L.tats[pl]||0;
     opts=`<div class="wdots" style="gap:6px">${PRTATP.map(([k])=>`<button class="wop sm ${pl===k?'on':''}" data-a="prTatP" data-v="${k}"><i>${PI[k]}</i>${L.tats[k]?'<em style="position:absolute;top:2px;right:4px">✓</em>':''}</button>`).join('')}</div><div class="wgrid">${PRTATM.map((t,i)=>{if(t&&t.arm&&pl!=='la'&&pl!=='ra')return '';return tile('prTat',pl+'|'+i,MI[i],i?t.n:(cu?'Lasern':'Ohne'),cu===i,i&&cu!==i?t.p:(!i&&cu?PRTATM[cu].p*2:0)).replace('🔒 ','💶 ');}).join('')}</div>`;}
   return `<div class="wlk"><div><div class="wbox"><div class="wcol">${sl('hair')}${sl('face')}${sl('top')}</div><div class="k3d" data-k3="look" style="flex:1;height:290px">${prBody(p,'casual',150)}</div><div class="wcol">${sl('bot')}${sl('shoe')}${sl('tat')}</div></div><div class="wmus">💪 ${PRMUSN[prMusSt(p)]} ${[0,1,2,3].map(i=>`<i style="background:${i<=prMusSt(p)?'var(--acc)':'#1a1533'}"></i>`).join('')}</div></div><div class="card" style="margin-top:8px;padding:10px">${opts}</div></div>`;}
@@ -7113,6 +7113,27 @@ function prVStyles(){const p=PRO.p;p.styles=p.styles||{};p.act=p.act||[];const u
   return `<div class="row" style="margin:4px 0 8px"><span class="pill">${p.act.length}/${prSlots(p)} aktiv</span></div><div class="wgrid">${un.map(k=>{const S=PRSTY[k];const lv=p.styles[k];const on=p.act.includes(k);return `<button class="wop ${on?'on':''}" data-a="prStyAct" data-v="${k}"><i>${S.ic}</i><span>${esc(S.n)}${lv>1?' ★':''}</span><em>+${Math.round(S.b[Math.min(1,lv-1)]*100)} %</em></button>`;}).join('')}</div>`;}
 
 {const _ps4=pk2Shell;pk2Shell=function(){let h=_ps4();return h.replace(/(<button class="k2t k2start"[^>]*><i>💬<\/i><span>)[^<]*(<\/span>)/,'$1!$2');};}
+
+// ---------- Automarken ----------
+const PRBR=[{n:'Volksflitzer',logo:'⚡',col:'#1d6fd6',cls:{1:1,2:.95}},{n:'Voltaro',logo:'🔌',col:'#18a874',cls:{1:1.35,4:1.15},shape:'round'},{n:'Nordwerk',logo:'❄️',col:'#3a6ea5',cls:{2:1,3:.9},shape:'boxy'},
+ {n:'Vierkant',logo:'◆',col:'#4a4f57',cls:{2:1.25,3:1},shape:'long'},{n:'Bayernstern',logo:'★',col:'#1b2a4a',cls:{3:1.35,4:.85},shape:'long'},{n:'Rosso Veloce',logo:'🐎',col:'#d62828',cls:{4:1},shape:'low'}];
+function prBrand(p){p=p||PRO.p;if(!p.car)return null;let b=p.brand;if(b==null||!PRBR[b]||!PRBR[b].cls[p.car]){b=PRBR.findIndex(x=>x.cls[p.car]===1||x.cls[p.car]);if(b<0)b=0;}return PRBR[b];}
+function prVDealer(){const p=PRO.p;const cur=p.car;const sel=ui.dealC||Math.max(1,cur);const cls=[1,2,3,4];
+  let h=`<div class="card"><div class="row"><b>🏪 Autohaus</b></div><div class="chips" style="gap:6px;margin:8px 0">${cls.map(c=>`<span class="chip ${sel===c?'on':''}" data-a="dealC" data-v="${c}" style="font-size:18px;padding:6px 12px">${['','🚗','🚙','🚐','🏎️'][c]}</span>`).join('')}</div><div class="wgrid">`;
+  PRBR.forEach((b,i)=>{const m=b.cls[sel];if(!m)return;const price=Math.round(PRCARS[sel].p*m/100)*100;const mine=cur===sel&&prBrand(p)===b;
+    h+=`<button class="wop ${mine?'on':''}" data-a="prCarB" data-v="${sel}|${i}" ${mine||p.money<price?'disabled':''}><i style="width:40px;height:40px;border-radius:50%;background:${b.col};display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;border:3px solid #e9ecef">${b.logo}</i><span>${esc(b.n)}</span><em>${mine?'✓':prE(price)}</em></button>`;});
+  return h+`</div></div>`;}
+Object.assign(ACT,{dealC(v){ui.dealC=+v;render();},
+ prCarB(v){const [c,b]=v.split('|').map(Number);const p=PRO.p;const B=PRBR[b];const price=Math.round(PRCARS[c].p*B.cls[c]/100)*100;if(p.money<price)return;if(!conf('car'+v)){toast(`Nochmal tippen: ${B.n} für ${prE(price)}`);return;}p.money-=price;const up=c>p.car;p.car=c;p.brand=b;if(up)p.rel.fan=Math.min(100,p.rel.fan+c*2);prFeed(`🚗 ${p.name} fährt jetzt einen ${B.n}.`);prSave();render();}});
+{const _kc=K3SPEC.car;K3SPEC.car=function(){const sp=_kc();if(sp){const b=prBrand();sp.data.tune=Object.assign({},sp.data.tune,{brand:b?{logo:b.logo,col:b.col,shape:b.shape}:null});sp.key='car'+JSON.stringify(sp.data);}return sp;};}
+{const _kh=K3SPEC.home;K3SPEC.home=function(){const sp=_kh();if(sp){const b=prBrand();sp.data.tune=Object.assign({},sp.data.tune,{brand:b?{logo:b.logo,col:b.col,shape:b.shape}:null});sp.key='home'+JSON.stringify(sp.data);}return sp;};}
+
+// Einstellungen und Vereinslogo trennen (Kacheln)
+function k2SplitSettings(logo){const h=VIEWS.settings();const d=document.createElement('div');d.innerHTML=h;const cards=[...d.children];const lc=cards.find(c=>c.querySelector('h3')&&/Vereinslogo/.test(c.querySelector('h3').textContent));if(logo)return lc?lc.outerHTML:h;if(lc)lc.remove();return d.innerHTML.replace('<b>📱 Ansicht</b>','<b>📱 Format</b>').replace('<b>🧩 Ansicht</b>','<b>🧩 Darstellung</b>');}
+{const _gr=k2Groups;k2Groups=function(){const G=_gr();G.club[2]=G.club[2].map(x=>x[0]==='Vereinslogo'?['Vereinslogo','k2logo',null]:x[0]==='Allgemein'?['Einstellungen','k2set',null]:x);return G;};}
+K2IC['Einstellungen']='⚙️';
+{const _dw=k2DetailWin;k2DetailWin=function(){if(ui.tab==='k2logo'||ui.tab==='k2set'){const lg=ui.tab==='k2logo';return `<div class="k2win k2det"><div class="k2wh"><button class="kwb" data-a="k2g" data-v="club">‹</button><div class="kwi">${lg?'🛡️':'⚙️'}</div><b>${lg?'Vereinslogo':'Einstellungen'}</b><button class="kwx" data-a="k2home">✕</button></div><div class="k2wb">${k2SplitSettings(lg)}</div></div>`;}return _dw();};}
+k2SetV=function(){const it=k2Groups().club[2];return 'club|'+Math.max(0,it.findIndex(x=>x[1]==='k2set'));};
 
 // ---------- Start ----------
 async function initFirebase(cfg){
