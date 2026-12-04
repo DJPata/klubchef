@@ -4123,7 +4123,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='191',APP_RV=13;
+const APP_BUILD='192',APP_RV=13;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
@@ -7429,6 +7429,14 @@ body.land .ppc{height:100%;min-height:0}body.land .pppos{height:100%;width:auto;
 body.land .ppbx{display:grid;grid-template-columns:1fr 1fr;gap:3px}body.land .ppb{font-size:10.5px;padding:2px 3px 2px 5px}body.land .ppb b{min-width:26px;font-size:11.5px;padding:1px 3px}
 body.land .k2wb:has(.ppw){overflow:hidden;padding-top:4px!important;padding-bottom:6px!important;display:flex;flex-direction:column}body.land .k2wb:has(.ppw)>.ppw{flex:1;min-height:0}body.land .ppinfo{gap:3px}body.land .ppb2{gap:4px}
 `;document.head.appendChild(st);}
+
+// ---------- Build 192: Länderspiel auf der Startseite ----------
+function ntPend(){try{if(!ST.career||ST.phase!=='matchday')return null;const C=ST.coach;const nt=C&&C.nt;const B=ST.ntBreak;if(!nt||!B||B.s!==ST.season||B.game==null||!nt.q)return null;const g=nt.q.games[B.game];if(!g||g.gh!=null)return null;return {nt,g,home:g.h===nt.nat,opp:g.h===nt.nat?g.a:g.h};}catch(e){return null;}}
+function natBadge(n){const N=NATS[n]||['🏳️',n];return `<div class="k2mc-c"><span style="font-size:34px;line-height:1;filter:drop-shadow(0 2px 0 #120d24)">${N[0]}</span><b>${esc(N[1])}</b></div>`;}
+{const _mc=k2MatchCard;k2MatchCard=function(c){const P=ntPend();if(!P)return _mc(c);const H=P.g.h,A=P.g.a;let ms=Math.round(ntStrength(ST)),os=natStr(P.opp);const st=P.home?`<b style="color:#fff">${ms}</b> : ${os}`:`${os} : <b style="color:#fff">${ms}</b>`;
+ return `<button class="k2mc k2nt" data-a="ntPlay"><div class="k2mc-t">🌍 Länderspiel · Qualifikation · ${P.home?'Heim':'Auswärts'}</div><div class="k2mc-r">${natBadge(H)}<span class="k2vs">VS</span>${natBadge(A)}</div><div class="k2mc-t">Stärke ${st}</div></button>`;};}
+{const _kp=k2Primary;k2Primary=function(){if(ntPend())return {a:'ntPlay',v:'',t:'Länderspiel',dis:false};return _kp();};}
+{const st=document.createElement('style');st.textContent=`.k2mc.k2nt{box-shadow:0 0 0 3px #7fb6ff inset,0 4px 0 var(--line)}`;document.head.appendChild(st);}
 
 // ---------- Start ----------
 async function initFirebase(cfg){
