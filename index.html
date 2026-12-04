@@ -4118,7 +4118,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='183',APP_RV=13;
+const APP_BUILD='184',APP_RV=13;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
@@ -7115,8 +7115,8 @@ function prVStyles(){const p=PRO.p;p.styles=p.styles||{};p.act=p.act||[];const u
 {const _ps4=pk2Shell;pk2Shell=function(){let h=_ps4();return h.replace(/(<button class="k2t k2start"[^>]*><i>💬<\/i><span>)[^<]*(<\/span>)/,'$1!$2');};}
 
 // ---------- Automarken ----------
-const PRBR=[{n:'Volksflitzer',logo:'⚡',col:'#1d6fd6',cls:{1:1,2:.95}},{n:'Voltaro',logo:'🔌',col:'#18a874',cls:{1:1.35,4:1.15},shape:'round'},{n:'Nordwerk',logo:'❄️',col:'#3a6ea5',cls:{2:1,3:.9},shape:'boxy'},
- {n:'Vierkant',logo:'◆',col:'#4a4f57',cls:{2:1.25,3:1},shape:'long'},{n:'Bayernstern',logo:'★',col:'#1b2a4a',cls:{3:1.35,4:.85},shape:'long'},{n:'Rosso Veloce',logo:'🐎',col:'#d62828',cls:{4:1},shape:'low'}];
+const PRBR=[{key:'vf',n:'Volksflitzer',logo:'⚡',col:'#1d6fd6',cls:{1:1,2:.95}},{key:'vo',n:'Voltaro',logo:'🔌',col:'#18a874',cls:{1:1.35,4:1.15},shape:'round'},{key:'nw',n:'Nordwerk',logo:'❄️',col:'#3a6ea5',cls:{2:1,3:.9},shape:'boxy'},
+ {key:'vk',n:'Vierkant',logo:'◆',col:'#4a4f57',cls:{2:1.25,3:1},shape:'long'},{key:'bs',n:'Bayernstern',logo:'★',col:'#1b2a4a',cls:{3:1.35,4:.85},shape:'long'},{key:'rv',n:'Rosso Veloce',logo:'🐎',col:'#d62828',cls:{4:1},shape:'low'}];
 function prBrand(p){p=p||PRO.p;if(!p.car)return null;let b=p.brand;if(b==null||!PRBR[b]||!PRBR[b].cls[p.car]){b=PRBR.findIndex(x=>x.cls[p.car]===1||x.cls[p.car]);if(b<0)b=0;}return PRBR[b];}
 function prVDealer(){const p=PRO.p;const cur=p.car;const sel=ui.dealC||Math.max(1,cur);const cls=[1,2,3,4];
   let h=`<div class="card"><div class="row"><b>🏪 Autohaus</b></div><div class="chips" style="gap:6px;margin:8px 0">${cls.map(c=>`<span class="chip ${sel===c?'on':''}" data-a="dealC" data-v="${c}" style="font-size:18px;padding:6px 12px">${['','🚗','🚙','🚐','🏎️'][c]}</span>`).join('')}</div><div class="wgrid">`;
@@ -7125,8 +7125,8 @@ function prVDealer(){const p=PRO.p;const cur=p.car;const sel=ui.dealC||Math.max(
   return h+`</div></div>`;}
 Object.assign(ACT,{dealC(v){ui.dealC=+v;render();},
  prCarB(v){const [c,b]=v.split('|').map(Number);const p=PRO.p;const B=PRBR[b];const price=Math.round(PRCARS[c].p*B.cls[c]/100)*100;if(p.money<price)return;if(!conf('car'+v)){toast(`Nochmal tippen: ${B.n} für ${prE(price)}`);return;}p.money-=price;const up=c>p.car;p.car=c;p.brand=b;if(up)p.rel.fan=Math.min(100,p.rel.fan+c*2);prFeed(`🚗 ${p.name} fährt jetzt einen ${B.n}.`);prSave();render();}});
-{const _kc=K3SPEC.car;K3SPEC.car=function(){const sp=_kc();if(sp){const b=prBrand();sp.data.tune=Object.assign({},sp.data.tune,{brand:b?{logo:b.logo,col:b.col,shape:b.shape}:null});sp.key='car'+JSON.stringify(sp.data);}return sp;};}
-{const _kh=K3SPEC.home;K3SPEC.home=function(){const sp=_kh();if(sp){const b=prBrand();sp.data.tune=Object.assign({},sp.data.tune,{brand:b?{logo:b.logo,col:b.col,shape:b.shape}:null});sp.key='home'+JSON.stringify(sp.data);}return sp;};}
+{const _kc=K3SPEC.car;K3SPEC.car=function(){const sp=_kc();if(sp){const b=prBrand();sp.data.tune=Object.assign({},sp.data.tune,{brand:b?{logo:b.logo,col:b.col,shape:b.shape,key:b.key}:null});sp.key='car'+JSON.stringify(sp.data);}return sp;};}
+{const _kh=K3SPEC.home;K3SPEC.home=function(){const sp=_kh();if(sp){const b=prBrand();sp.data.tune=Object.assign({},sp.data.tune,{brand:b?{logo:b.logo,col:b.col,shape:b.shape,key:b.key}:null});sp.key='home'+JSON.stringify(sp.data);}return sp;};}
 
 // Einstellungen und Vereinslogo trennen (Kacheln)
 function k2SplitSettings(logo){const h=VIEWS.settings();const d=document.createElement('div');d.innerHTML=h;const cards=[...d.children];const lc=cards.find(c=>c.querySelector('h3')&&/Vereinslogo/.test(c.querySelector('h3').textContent));if(logo)return lc?lc.outerHTML:h;if(lc)lc.remove();return d.innerHTML.replace('<b>📱 Ansicht</b>','<b>📱 Format</b>').replace('<b>🧩 Ansicht</b>','<b>🧩 Darstellung</b>');}
@@ -7134,6 +7134,13 @@ function k2SplitSettings(logo){const h=VIEWS.settings();const d=document.createE
 K2IC['Einstellungen']='⚙️';
 {const _dw=k2DetailWin;k2DetailWin=function(){if(ui.tab==='k2logo'||ui.tab==='k2set'){const lg=ui.tab==='k2logo';return `<div class="k2win k2det"><div class="k2wh"><button class="kwb" data-a="k2g" data-v="club">‹</button><div class="kwi">${lg?'🛡️':'⚙️'}</div><b>${lg?'Vereinslogo':'Einstellungen'}</b><button class="kwx" data-a="k2home">✕</button></div><div class="k2wb">${k2SplitSettings(lg)}</div></div>`;}return _dw();};}
 k2SetV=function(){const it=k2Groups().club[2];return 'club|'+Math.max(0,it.findIndex(x=>x[1]==='k2set'));};
+
+window.addEventListener('k3lost',()=>{try{render();}catch(e){}});
+{const _kl=k3Load;k3Load=function(){return _kl().then(m=>{if(!m)return m;return {mount:(el,sp)=>Promise.resolve().then(()=>m.mount(el,sp)).catch(e=>{console.warn('3D mount',e);}),shoot:m.shoot,interact:m.interact};});};}
+
+{const _vd=prVDealer;prVDealer=function(){let h=_vd();const pv=ui.dealPv;if(pv){const [c,b]=pv;const B=PRBR[b];if(B&&B.cls[c]){const price=Math.round(PRCARS[c].p*B.cls[c]/100)*100;h=h.replace('<div class="wgrid">',`<div class="k3d" data-k3="carpv" style="height:180px;margin:4px 0 8px"></div><div class="row" style="margin-bottom:8px"><b>${B.logo} ${esc(B.n)}</b><span class="sp"></span><button class="btn pri" data-a="prCarB" data-v="${c}|${b}" ${PRO.p.money<price?'disabled':''}>${prE(price)}</button></div><div class="wgrid">`);}}return h.replace(/data-a="prCarB" data-v="(\d)\|(\d)"( [^>]*)?><i/g,'data-a="dealPv" data-v="$1|$2"><i');};}
+ACT.dealPv=function(v){ui.dealPv=v.split('|').map(Number);render();};
+K3SPEC.carpv=function(){const pv=ui.dealPv;if(!pv)return null;const B=PRBR[pv[1]];const data={car:pv[0],tune:{brand:{logo:B.logo,col:B.col,shape:B.shape,key:B.key}},club:(prMyClub()||{}).color};return {scene:'car',key:'carpv'+JSON.stringify(data),data};};
 
 // ---------- Start ----------
 async function initFirebase(cfg){
