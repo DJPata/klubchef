@@ -2,7 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Klubchef">
+<meta name="theme-color" content="#2a2452">
 <title>Klubchef – Das Fußballmanager-Spiel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Lilita+One&display=swap" rel="stylesheet">
@@ -4118,7 +4123,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='189',APP_RV=13;
+const APP_BUILD='190',APP_RV=13;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
@@ -6798,7 +6803,7 @@ function k2GroupWin(gk){const G=k2Groups();const [ic,n,it]=G[gk];const c=myC();l
   if(gk==='club')body=k2Office(c);
   else body=`<div class="k2grid">${it.map((x,i)=>`<button class="k2sub" data-a="k2it" data-v="${gk}|${i}"><i>${k2Ic(x[0])}</i><b>${esc(x[0])}</b><span>${esc(k2Sum(x,c))}</span></button>`).join('')}</div>`;
   return `<div class="k2win"><div class="k2wh"><div class="kwi">${ic}</div><b>${n}</b><button class="kwx" data-a="k2home">✕</button></div><div class="k2wb k2wbg">${body}</div></div>`;}
-function k2Sum(x,c){try{const [l,tab,k]=x;if(tab==='squad'&&k==='sp')return c.squad.length+' Spieler';if(tab==='squad'&&k==='xi')return (c.form||'')+' · '+({bal:'Ausgeglichen',off:'Offensiv',def:'Defensiv',kon:'Konter',pre:'Pressing'}[c.tac]||'Taktik');if(tab==='market'&&k==='buy')return (ST.market||[]).length+' Spieler am Markt';if(tab==='cleague'&&k==='tab'){const t=careerTable(ST,c.lg);return 'Platz '+(t.findIndex(r=>r.id==='me')+1)+' · '+LNAME[c.lg];}if(tab==='coffice'&&k==='finanzen')return fm(c.cash);if(tab==='coffice'&&k==='sponsor')return c.sponsor?esc(c.sponsor.n||'Sponsor aktiv'):'Kein Sponsor!';if(tab==='k2boards')return (c.boards||[]).length+'/'+boardSlots(c)+' belegt';if(tab==='znlz')return ((c.youth||[]).length)+' Talente';}catch(e){}return '';}
+function k2Sum(x,c){try{const [l,tab,k]=x;if(tab==='squad'&&k==='sp')return c.squad.length+' Spieler';if(tab==='squad'&&k==='xi')return (String(c.form||'').startsWith('X')?'Eigenes System':(c.form||''))+({bal:' · Ausgeglichen',off:' · Offensiv',def:' · Defensiv',kon:' · Konter',pre:' · Pressing',press:' · Pressing'}[c.tac]||'');if(tab==='market'&&k==='buy')return (ST.market||[]).length+' Spieler am Markt';if(tab==='cleague'&&k==='tab'){const t=careerTable(ST,c.lg);return 'Platz '+(t.findIndex(r=>r.id==='me')+1)+' · '+LNAME[c.lg];}if(tab==='coffice'&&k==='finanzen')return fm(c.cash);if(tab==='coffice'&&k==='sponsor')return c.sponsor?esc(c.sponsor.n||'Sponsor aktiv'):'Kein Sponsor!';if(tab==='k2boards')return (c.boards||[]).length+'/'+boardSlots(c)+' belegt';if(tab==='znlz')return ((c.youth||[]).length)+' Talente';}catch(e){}return '';}
 function k2DetailWin(){const f=k2Find();const G=k2Groups();let title='Spieltag',ic='⚽',back=null;
   if(ui.k2start||!f){const t={cmatch:'Spieltag',cht:'Halbzeit',cseason:'Saisonende',zhome:'Büro',coffice:'Büro'}[ui.tab];if(t)title=t;}
   if(f&&!ui.k2start){const [gk,i]=f;title=G[gk][2][i][0];ic=k2Ic(title);back=gk;}
@@ -7376,6 +7381,7 @@ stadiumPlan=function(){const c=myC();const B=blkGet(c);const sel=ui.blk||'steh';
   <button class="btn pri block" data-a="blkBuy" ${lv>=mx||c.cash<cost||ST.phase==='halftime'?'disabled':''}>${lv>=mx?(lvS<5?'🔒 Erst Stadion ausbauen':'✅ Voll ausgebaut'):`🔨 ${k[2]} ausbauen · ${fm(cost)}`}</button></div>`;};
 {const st=document.createElement('style');st.textContent=`.k3tag.k3ic{width:34px;height:34px;padding:0!important;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px!important;transform:translate(-50%,-50%)!important;animation:k3p 2.4s ease-in-out infinite}@keyframes k3p{50%{box-shadow:0 0 0 5px rgba(255,201,60,.45)}}.k2room.k3d{height:auto!important;flex:1 1 0!important;min-height:0!important}body.land .k2roomw{flex-direction:row;width:100%}body.land .k2wbg:has(.k2roomw)>.k2roomw{flex:1}body.land .k2roomw .k2chips{flex-direction:column;justify-content:center;margin:0;flex:none}`;document.head.appendChild(st);}
 {const st=document.createElement('style');st.textContent=`.ivpop{position:fixed;inset:0;z-index:60;background:rgba(10,6,24,.72);display:flex;align-items:center;justify-content:center;padding:18px;animation:ivf .2s}.ivbox{width:100%;max-width:420px;background:linear-gradient(180deg,#4a3fa0,#2e2858);border:3px solid #120d24;box-shadow:0 0 0 3px #ffc93c,0 8px 0 #120d24;border-radius:20px;padding:18px 16px;text-align:center;position:relative}.ivmic{font-size:40px;margin-top:-40px;filter:drop-shadow(0 3px 0 #120d24)}.ivopt{margin-top:8px;white-space:normal;text-align:left;font-size:15px;line-height:1.25;padding:12px 14px}@keyframes ivf{from{opacity:0}}`;document.head.appendChild(st);}
+{const st=document.createElement('style');st.textContent=`body.land.k2 #app{padding-right:calc(10px + env(safe-area-inset-right))!important}body.land .k2grid{grid-template-columns:repeat(4,1fr);gap:8px;padding:2px 0}body.land .k2sub{flex-direction:row;min-height:58px;padding:8px 10px;gap:10px;justify-content:flex-start;text-align:left;border-radius:14px}body.land .k2sub i{font-size:26px}body.land .k2sub b{font-size:13px}body.land .k2sub span{font-size:10px;text-align:left;display:block}body.land .k2sub>b,body.land .k2sub>span{min-width:0}body.land .k2sub{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center}body.land .k2sub i{grid-row:1/3}body.land .k2sub span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}body.land .k2wh{padding-top:6px!important;padding-bottom:6px!important}body.land .k2wh .kwi{transform:scale(.8)}`;document.head.appendChild(st);}
 
 // ---------- Start ----------
 async function initFirebase(cfg){
