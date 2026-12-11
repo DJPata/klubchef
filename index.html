@@ -615,7 +615,7 @@ function newHumanClub(p){
 function drafterAt(st,p){const d=st.draft,n=d.order.length;const rd=Math.floor(p/n),i=p%n;if(d.board)return d.order[(rd+i)%n];return d.order[rd%2?n-1-i:i];}
 function drafter(st){return drafterAt(st,st.draft.pick);}
 const BOARD=10;
-function boardPlayer(st,r,pos){if(!pos)pos=r.wpick([{v:'G',w:2},{v:'D',w:5},{v:'M',w:5},{v:'A',w:3}]).v;const p=genPlayer(st,r,pos,64,8,18,33);if(st.rv>=9)applyLeg(st,r,p);return p;}
+function boardPlayer(st,r,pos){if(!pos)pos=r.wpick([{v:'G',w:2},{v:'D',w:5},{v:'M',w:5},{v:'A',w:3}]).v;const p=st.rv>=14?genPlayer(st,r,pos,57,6,18,33):genPlayer(st,r,pos,64,8,18,33);if(st.rv>=9)applyLeg(st,r,p);return p;}
 function fillBoard(st){
   const d=st.draft;const r=RNG(st.seed,'board'+d.pick);
   while(d.board.length<BOARD)d.board.push(boardPlayer(st,r));
@@ -643,6 +643,7 @@ function takeDraft(st,c,p){
     d.log.push({c:c.id,n:p.name,pos:p.pos,rat:p.rat});if(d.log.length>12)d.log.shift();
     d.pick++;
     if(d.pick>=d.total){finishDraft(st);return;}
+    if(st.rv>=14){st.draftOld=(st.draftOld||[]).concat(d.board).slice(-40);d.board=[];}
     fillBoard(st);npcDraft(st);return;
   }
   st.draft.pool=st.draft.pool.filter(x=>x.id!==p.id);c.squad.push(p);st.draft.pick++;
@@ -650,10 +651,10 @@ function takeDraft(st,c,p){
 }
 function finishDraft(st){
   const r=RNG(st.seed,'afterdraft');
-  const left=(st.draft.board||st.draft.pool).map(p=>{p.tier=tierOf(r,p);return p;});
+  const left=(st.draft.board||st.draft.pool).concat(st.rv>=14?(st.draftOld||[]).slice(-6):[]).map(p=>{p.tier=tierOf(r,p);return p;});
   st.market=left.concat(genMarket(st,r,8));
   st.staffPool=genStaff(st,r,6);
-  st.draft=null;
+  st.draft=null;st.draftOld=null;
   setupSeason(st);
   st.phase='offseason';st.offFirst=true;st.ready={};
   if(feat(st)){ensureAll(st);makeOffers(st);}
@@ -1123,7 +1124,7 @@ const H={
     st.league=Object.keys(st.clubs);
     if(st.rv>=4){
       st.draft={board:[],log:[],order:r.shuffle(st.league),pick:0,total:15*st.league.length};
-      st.phase='draft';feed(st,'Der Draft beginnt! Alle 8 Vereine wählen reihum aus 10 Spielern – jede Runde fängt ein anderer Klub an.');
+      st.phase='draft';feed(st,st.rv>=14?'Der Draft beginnt! Wer dran ist, bekommt immer 10 frische Spieler zur Auswahl – jede Runde fängt ein anderer Klub an.':'Der Draft beginnt! Alle 8 Vereine wählen reihum aus 10 Spielern – jede Runde fängt ein anderer Klub an.');
       fillBoard(st);npcDraft(st);
       if(st.settings.draft==='auto')while(st.draft&&st.draft.pick<st.draft.total){autoPick(st);}
       return;
@@ -2658,7 +2659,7 @@ async function openGame(code,create){
     if(!snap.metadata.fromCache)clearTimeout(NET.timer);
     recompute();
   },err=>{clearTimeout(NET.timer);ui.loadMsg='Verbindung unterbrochen ('+(err&&err.code||'?')+'). Öffne das Spiel bitte neu.';render();});
-  if(create)await send('CREATE',{seed:rid(12),code,rv:13,settings:{seasons:0,double:false,draft:'manual',diff:'normal',cond:false}});
+  if(create)await send('CREATE',{seed:rid(12),code,rv:14,settings:{seasons:0,double:false,draft:'manual',diff:'normal',cond:false}});
 }
 async function loadOpen(){
   if(!NET.db)return;
@@ -3112,7 +3113,7 @@ const ACT={
   openGame(v){openGame(v,false);},
   forgetGame(v){if(!conf('fg'+v))return;LS.set('kc:mine',LS.get('kc:mine',[]).filter(x=>x.code!==v));toast('Spiel aus der Liste entfernt.',true);if(typeof frBeat==='function')frBeat();render();},
   refreshOpen(){ui.openList=null;render();loadOpen();},
-  newLocal(){if(LS.get('kc:local',null)&&!conf('newLocal'))return;cleanup();NET.mode='local';NET.raw=[];ui.seat=null;ui.view='game';LS.set('kc:local',{raw:[]});send('CREATE',{seed:rid(12),code:'LOKAL',local:true,rv:13,settings:{seasons:0,double:false,draft:'manual',diff:'normal',cond:false}});},
+  newLocal(){if(LS.get('kc:local',null)&&!conf('newLocal'))return;cleanup();NET.mode='local';NET.raw=[];ui.seat=null;ui.view='game';LS.set('kc:local',{raw:[]});send('CREATE',{seed:rid(12),code:'LOKAL',local:true,rv:14,settings:{seasons:0,double:false,draft:'manual',diff:'normal',cond:false}});},
   contLocal(){cleanup();NET.mode='local';const d=LS.get('kc:local',{raw:[]});NET.raw=d.raw||[];ui.seat=null;ui.view='game';recompute();},
   copy(){const c=ST.code;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(()=>toast('Code kopiert: '+c,true)).catch(()=>toast('Code: '+c,true));else toast('Code: '+c,true);},
   color(v){ui.jColor=v;render();},
@@ -4123,7 +4124,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='192',APP_RV=13;
+const APP_BUILD='193',APP_RV=14;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
