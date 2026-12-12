@@ -1203,6 +1203,10 @@ const H={
   CAMP_SIGN(st,a){const c=myClub(st,a);if(!c.camp)rej('Kein Camp offen.');const p=c.camp.kids.find(x=>x.id===a.player);if(!p)rej('Unbekannt.');
     if(c.squad.length>=SQUAD_MAX)rej(`Kader voll (max. ${SQUAD_MAX}).`);c.squad.push(Object.assign({},p));c.camp=null;feed(st,`${c.name} nimmt Talent ${p.name} (${p.age}, ${POSL[p.pos]}, ${p.rat}) aus dem Camp unter Vertrag.`,c.id);},
   CAMP_SKIP(st,a){const c=myClub(st,a);c.camp=null;},
+  AFK(st,a){needPhase(st,'offseason','matchday','seasonEnd');if(!isHuman(st,a.by)||a.by===a.target)rej('Nicht erlaubt.');if(!st.ready[a.by])rej('Erst selbst bereit sein.');const c=st.clubs[a.target];if(!c||!c.human)rej('?');if(st.ready[a.target])rej('Schon bereit.');
+    if(c.pending){const card=CARDS.find(x=>x.k===c.pending.k);const pd=c.pending;c.pending=null;c.lastChoice={t:pd.t,x:card.choose(c,1,st,pd.data)};}
+    if(st.phase==='offseason'){while(c.cash<0&&c.debt<60){money(c,5);c.debt+=5;}}
+    st.ready[a.target]=true;feed(st,`⏱️ ${c.name} war kurz weg – es geht automatisch weiter.`);checkAdvance(st);},
   UNREADY(st,a){myClub(st,a);if(st.ready[a.by])st.ready[a.by]=false;},
   FORCE(st,a){if(!isHost(st,a))rej('Nur der Host.');needPhase(st,'offseason','matchday','seasonEnd');const c=st.clubs[a.target];if(!c||!c.human)rej('?');
     if(c.pending){const card=CARDS.find(x=>x.k===c.pending.k);const pd=c.pending;c.pending=null;c.lastChoice={t:pd.t,x:card.choose(c,1,st,pd.data)};}
@@ -2767,7 +2771,7 @@ function readyBar(){
     return `<div style="height:96px"></div><div class="readybar"><div class="in">${hint?`<div class="tiny" style="color:var(--bad);margin-bottom:6px">${hint}</div>`:''}<button class="btn pri block" data-a="ready" ${dis}>${label}</button></div></div>`;}
   if(!['offseason','matchday','seasonEnd'].includes(ST.phase))return '';
   const c=myC();const host=isHostMe();
-  const chips=ST.players.map(p=>{const r=ST.ready[p.pid];return `<span class="${r?'y':''}">${r?'✓':'…'} ${esc(p.club)}${host&&!r&&p.pid!==me()&&NET.mode==='online'?` <b data-a="force" data-v="${esc(p.pid)}" style="cursor:pointer;color:var(--acc)">${ui.confirm==='force'+p.pid?'erzwingen?':'⏩'}</b>`:''}</span>`;}).join('');
+  const chips=ST.players.map(p=>{const r=ST.ready[p.pid];return `<span class="${r?'y':''}">${r?'✓':'…'} ${esc(p.club)}${!r&&NET.mode==='online'?`<small class="mut" data-afk="${esc(p.pid)}"></small>`:''}${host&&!r&&p.pid!==me()&&NET.mode==='online'?` <b data-a="force" data-v="${esc(p.pid)}" style="cursor:pointer;color:var(--acc)">${ui.confirm==='force'+p.pid?'erzwingen?':'⏩'}</b>`:''}</span>`;}).join('');
   let btn='';
   if(c){
     const last=ST.phase==='seasonEnd'&&(ST.rv>=2?(ST.settings.seasons&&ST.season>=ST.settings.seasons):ST.season>=ST.settings.seasons);
@@ -4132,7 +4136,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='195',APP_RV=16;
+const APP_BUILD='196',APP_RV=16;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
@@ -7479,6 +7483,23 @@ render();
   if(NET.db)loadOpen();
 })();
 
+</script>
+
+<script>
+// ---------- Build 196: Automatisch weiter bei Abwesenheit (online) ----------
+const AFK={key:null,t0:0,LIM:{matchday:60,seasonEnd:60,offseason:180,draft:40}};
+function afkKey(){return ST.phase+'|'+ST.season+'|'+ST.md+'|'+(ST.draft?ST.draft.pick:'')+'|'+Object.keys(ST.ready||{}).filter(k=>ST.ready[k]).sort().join(',');}
+function afkLast(pid){let t=0;for(const a of NET.raw||[])if(a.by===pid&&a.ts>t)t=a.ts;return t;}
+function afkLeft(pid){const lim=AFK.LIM[ST.phase];if(!lim)return null;const t=Math.max(AFK.t0,afkLast(pid));return Math.ceil(lim-(Date.now()-t)/1000);}
+function afkTick(){try{if(NET.mode!=='online'||!ST||ui.view!=='game'||ST.career)return;const k=afkKey();if(k!==AFK.key){AFK.key=k;AFK.t0=Date.now();}
+  document.querySelectorAll('[data-afk]').forEach(e=>{const l=afkLeft(e.dataset.afk);e.textContent=l!=null&&l>0&&l<=60?' ⏱️'+l+'s':'';});
+  const meP=me();if(!meP||!isHuman(ST,meP))return;
+  if(ST.phase==='draft'&&ST.draft){const d=drafter(ST);if(!d||d===meP||!isHuman(ST,d))return;const hs=humans(ST).filter(x=>x!==d).sort();const off=hs.indexOf(meP)*8;const left=afkLeft(d);if(left!=null&&left+off<=0){AFK.t0=Date.now();send('AUTOPICK',{});}return;}
+  if(!['matchday','seasonEnd','offseason'].includes(ST.phase)||!ST.ready[meP])return;
+  const ready=humans(ST).filter(x=>ST.ready[x]).sort();const off=ready.indexOf(meP)*8;
+  for(const pid of humans(ST)){if(ST.ready[pid])continue;const left=afkLeft(pid);if(left!=null&&left+off<=0){AFK.t0=Date.now();send('AFK',{target:pid});break;}}
+ }catch(e){console.error(e);}}
+setInterval(afkTick,1000);
 </script>
 </body>
 </html>
