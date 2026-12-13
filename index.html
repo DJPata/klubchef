@@ -983,6 +983,11 @@ function onlineWinter(st){const r=RNG(st.seed,'ow'+st.season);
   if(feat(st)){ensureAll(st);makeOffers(st);}
   feed(st,`❄️ Winterpause! Jeder Verein darf 2 Transfers machen, dann geht es mit der Rückrunde weiter.`);}
 
+const LMAX=10;
+function emerg(st,c){let n=0,sold=[],sum=0;if(st.rv>=18&&!st.career){while(c.cash<0&&c.debt<LMAX){const x=Math.min(1,LMAX-c.debt);money(c,x);c.debt=r2(c.debt+x);n+=x;}
+    while(c.cash<0&&c.squad.length>SQUAD_MIN){const p=c.squad.slice().sort((a,b)=>value(b)-value(a))[0];const pr=r2(value(p)*0.6);c.squad=c.squad.filter(x=>x!==p);money(c,pr);sum=r2(sum+pr);sold.push(`${p.name} (${fm(pr)})`);p.tier=1;st.market.push(p);}
+    if(sold.length)feed(st,`🏦 Notverkauf bei ${c.name}: ${sold.join(', ')} – der Kreditrahmen von ${LMAX} Mio war ausgeschöpft.`);}
+  else{while(c.cash<0&&c.debt<60){money(c,5);c.debt+=5;n+=5;}}return {n,sold,sum};}
 function endSeason(st){
   const tbl=sortedTable(st);
   const champ=tbl[0].id;
@@ -1003,10 +1008,11 @@ function endSeason(st){
     if(has(c,'mkt'))fin.push(['Marketingchef',st.rv>=3?3:1.5]);
     fin.push(['Gehälter Spieler',-sal]);if(ssal)fin.push(['Gehälter Staff',-ssal]);
     if(st.rv>=2&&CATCHUP[place-1])fin.push(['Ausgleichsbonus',CATCHUP[place-1]]);
-    if(c.debt>0)fin.push(['Kreditzinsen (10 %)',-r2(c.debt*0.1)]);
+    if(c.debt>0)fin.push([st.rv>=18?'Kreditzinsen (20 %)':'Kreditzinsen (10 %)',-r2(c.debt*(st.rv>=18?0.2:0.1))]);
     for(const f of fin)money(c,f[1]);
-    let emer=0;while(c.cash<0&&c.debt<60){money(c,5);c.debt+=5;emer++;}
-    if(emer){fin.push(['Notkredit',emer*5]);c.fame-=emer;fame.push(['Notkredit (Imageschaden)',-emer]);}
+    const E=emerg(st,c);const emer=st.rv>=18?Math.ceil(E.n/5):E.n/5;
+    if(E.n){fin.push(['Notkredit',E.n]);c.fame-=emer;fame.push(['Notkredit (Imageschaden)',-emer]);}
+    if(E.sold.length)fin.push(['Notverkauf ('+E.sold.length+' Spieler)',E.sum]);
     c.report={season:st.season,place,fin,fame};
   }
   st.cl=null;
@@ -1193,13 +1199,13 @@ const H={
     st.staffPool=st.staffPool.filter(x=>x!==s);c.staff.push(s);money(c,-s.fee);if(st.rv>=3)c.hires=(c.hires||0)+1;feed(st,`${c.name} stellt ${s.name} als ${STAFF[s.type].n} ein.`,c.id);},
   FIRE(st,a){needPhase(st,'offseason');const c=myClub(st,a);if(st.ready[a.by])rej('Du bist schon bereit.');
     const s=c.staff.find(x=>x.id===a.staff);if(!s)rej('Nicht gefunden.');c.staff=c.staff.filter(x=>x!==s);feed(st,`${c.name} trennt sich von ${s.name}.`,c.id);},
-  LOAN(st,a){needPhase(st,'offseason','matchday');const c=myClub(st,a);if(c.debt+5>30)rej('Die Bank gibt nicht mehr als 30 Mio.');c.debt+=5;money(c,5);},
-  REPAY(st,a){needPhase(st,'offseason','matchday');const c=myClub(st,a);if(c.debt<5)rej('Keine Schulden.');if(c.cash<5)rej('Nicht genug Geld.');c.debt-=5;money(c,-5);},
+  LOAN(st,a){needPhase(st,'offseason','matchday');const c=myClub(st,a);if(st.rv>=18){if(c.debt+1>LMAX+0.001)rej(`Die Bank gibt nicht mehr als ${LMAX} Mio.`);c.debt=r2(c.debt+1);money(c,1);return;}if(c.debt+5>30)rej('Die Bank gibt nicht mehr als 30 Mio.');c.debt+=5;money(c,5);},
+  REPAY(st,a){needPhase(st,'offseason','matchday');const c=myClub(st,a);if(st.rv>=18){if(c.debt<=0)rej('Keine Schulden.');const x=r2(Math.min(c.debt,a.all?c.debt:1,Math.max(0,c.cash)));if(x<=0)rej('Nicht genug Geld.');c.debt=r2(c.debt-x);money(c,-x);return;}if(c.debt<5)rej('Keine Schulden.');if(c.cash<5)rej('Nicht genug Geld.');c.debt-=5;money(c,-5);},
   CHOOSE(st,a){const c=myClub(st,a);const pd=c.pending;if(!pd)rej('Keine offene Entscheidung.');const card=CARDS.find(x=>x.k===pd.k);
     const o=a.opt===0?0:1;c.pending=null;const res=card.choose(c,o,st,pd.data);c.lastChoice={t:pd.t,x:res};},
   READY(st,a){
     needPhase(st,'offseason','matchday','seasonEnd');const c=myClub(st,a);
-    if(st.phase==='offseason'&&c.cash<0)rej('Kontostand negativ – verkaufe Spieler oder nimm einen Kredit auf.');
+    if(st.phase==='offseason'&&c.cash<0&&!(st.rv>=18&&c.debt>=LMAX&&c.squad.length<=SQUAD_MIN))rej(st.rv>=18&&c.debt>=LMAX?'Kontostand negativ und Kreditrahmen ausgeschöpft – verkaufe Spieler.':'Kontostand negativ – verkaufe Spieler oder nimm einen Kredit auf.');
     if(st.phase==='matchday'){if(c.pending)rej('Triff erst deine offene Entscheidung.');
       if(a.form&&formOk(st,a.form))c.form=a.form;if(a.tac&&TAC[a.tac])c.tac=a.tac;if(feat(st))c.planB=TAC[a.planB]?a.planB:null;}
     if(st.phase==='seasonEnd'&&st.cl&&st.cl.ent[a.by]){if(a.form&&formOk(st,a.form))c.form=a.form;if(a.tac&&TAC[a.tac])c.tac=a.tac;}
@@ -1218,12 +1224,12 @@ const H={
   AUTORDY(st,a){const c=myClub(st,a);c.autoRdy=!!a.on;feed(st,`🤖 ${c.name} spielt ${c.autoRdy?'ab jetzt automatisch':'wieder selbst'} an Spieltagen.`,c.id);if(c.autoRdy)checkAdvance(st);},
   AFK(st,a){needPhase(st,'offseason','matchday','seasonEnd');if(!isHuman(st,a.by)||a.by===a.target)rej('Nicht erlaubt.');if(!st.ready[a.by])rej('Erst selbst bereit sein.');const c=st.clubs[a.target];if(!c||!c.human)rej('?');if(st.ready[a.target])rej('Schon bereit.');
     if(c.pending){const card=CARDS.find(x=>x.k===c.pending.k);const pd=c.pending;c.pending=null;c.lastChoice={t:pd.t,x:card.choose(c,1,st,pd.data)};}
-    if(st.phase==='offseason'){while(c.cash<0&&c.debt<60){money(c,5);c.debt+=5;}}
+    if(st.phase==='offseason')emerg(st,c);
     st.ready[a.target]=true;feed(st,`⏱️ ${c.name} war kurz weg – es geht automatisch weiter.`);checkAdvance(st);},
   UNREADY(st,a){myClub(st,a);if(st.ready[a.by])st.ready[a.by]=false;},
   FORCE(st,a){if(!isHost(st,a))rej('Nur der Host.');needPhase(st,'offseason','matchday','seasonEnd');const c=st.clubs[a.target];if(!c||!c.human)rej('?');
     if(c.pending){const card=CARDS.find(x=>x.k===c.pending.k);const pd=c.pending;c.pending=null;c.lastChoice={t:pd.t,x:card.choose(c,1,st,pd.data)};}
-    if(st.phase==='offseason'){let n=0;while(c.cash<0&&c.debt<60){money(c,5);c.debt+=5;n++;}}
+    if(st.phase==='offseason')emerg(st,c);
     st.ready[a.target]=true;feed(st,`Der Host setzt ${c.name} auf bereit.`);checkAdvance(st);}
 };
 
@@ -2684,7 +2690,7 @@ async function openGame(code,create){
     if(!snap.metadata.fromCache)clearTimeout(NET.timer);
     recompute();
   },err=>{clearTimeout(NET.timer);ui.loadMsg='Verbindung unterbrochen ('+(err&&err.code||'?')+'). Öffne das Spiel bitte neu.';render();});
-  if(create)await send('CREATE',{seed:rid(12),code,rv:17,settings:{seasons:0,double:false,draft:'manual',diff:'normal',cond:false}});
+  if(create)await send('CREATE',{seed:rid(12),code,rv:18,settings:{seasons:0,double:false,draft:'manual',diff:'normal',cond:false}});
 }
 async function loadOpen(){
   if(!NET.db)return;
@@ -2792,7 +2798,7 @@ function readyBar(){
     const label={offseason:ST.winter?'❄️ Bereit für die Rückrunde':'Bereit für die Saison',matchday:'Aufstellung bestätigen',seasonEnd:myCL?'⭐ CL-Finale spielen':last?'Zum Endergebnis':'Weiter zur Sommerpause'}[ST.phase];
     let dis='',hint='';
     if(ST.phase==='matchday'&&c.pending){dis='disabled';hint='Erst die Ereigniskarte entscheiden: <u data-a="tab" data-v="match" style="cursor:pointer">zum Spieltag</u>';}
-    if(ST.phase==='offseason'&&c.cash<0){dis='disabled';hint='Kontostand negativ – verkaufe oder nimm einen Kredit auf.';}
+    if(ST.phase==='offseason'&&c.cash<0&&!(ST.rv>=18&&c.debt>=LMAX&&c.squad.length<=SQUAD_MIN)){dis='disabled';hint=ST.rv>=18&&c.debt>=LMAX?'Kontostand negativ, Kreditrahmen voll – verkaufe Spieler.':'Kontostand negativ – verkaufe oder nimm einen Kredit auf.';}
     const auto=ST.phase==='matchday'&&NET.mode==='online'?`<button class="btn sm ${c.autoRdy?'pri':''}" data-a="autoRdy" style="margin-bottom:6px;width:100%">🤖 Auto-Start an Spieltagen: <b>${c.autoRdy?'AN':'AUS'}</b></button>`:'';
     btn=auto+(ST.ready[me()]?`<button class="btn block" data-a="unready">✓ Bereit – warte auf die anderen (ändern)</button>`:`${hint?`<div class="tiny" style="color:var(--bad);margin-bottom:6px">${hint}</div>`:''}<button class="btn pri block" data-a="ready" ${dis}>${label}</button>`);
   }
@@ -2917,7 +2923,7 @@ coffice(){
     const sal=c.squad.reduce((s,p)=>s+salary(p),0),ssal=c.staff.reduce((s,x)=>s+x.sal,0);const ls=LOANS[c.lg];
     h+=tpCard(c);
     h+=`<div class="card"><div class="grid2"><div class="kpi"><span>Kontostand</span><b style="${c.cash<0?'color:var(--bad)':''}">${fm(c.cash)}</b></div><div class="kpi"><span>Schulden</span><b>${fm(c.debt)}</b></div><div class="kpi"><span>Fans</span><b>${num(c.fans)}</b></div><div class="kpi"><span>Stadion</span><b>${num(CCAP[c.up.stadium])}</b></div></div></div>
-    <div class="card"><h4 style="margin-top:0">Am Saisonende</h4><div class="fin"><span>TV-Geld ${LNAME[c.lg]} (je nach Platz)</span><span class="pos-p">ca. +${fm(TVB[c.lg])}</span></div>${c.spon&&!c.spon.paid?`<div class="fin"><span>Sponsor (fest)</span><span class="pos-p">+${fm(c.spon.amount)}</span></div>`:''}${c.spon&&c.spon.type==='goal'?`<div class="fin"><span>Sponsor-Bonus (${esc(c.spon.goal)})</span><span class="pos-p">+${fm(c.spon.bonus)} wenn erreicht</span></div>`:''}${c.merch&&c.merch.length?`<div class="fin"><span>Fanshop (pro Heimspiel ${fm(merchIncome(c))})</span><span class="pos-p">bisher +${fm(c.merchPaid||0)}</span></div>`:''}${has(c,'mkt')?`<div class="fin"><span>Marketingchef (pro Spieltag ${fm(mktRate(c))})</span><span class="pos-p">bisher +${fm(c.mktPaid||0)}</span></div>`:''}<div class="fin"><span>Gehälter Spieler</span><span class="neg-p">−${fm(sal)}</span></div><div class="fin"><span>Gehälter Staff</span><span class="neg-p">−${fm(ssal)}</span></div><div class="fin"><span>Zinsen (10 %)</span><span class="neg-p">−${fm(c.debt*0.1)}</span></div>
+    <div class="card"><h4 style="margin-top:0">Am Saisonende</h4><div class="fin"><span>TV-Geld ${LNAME[c.lg]} (je nach Platz)</span><span class="pos-p">ca. +${fm(TVB[c.lg])}</span></div>${c.spon&&!c.spon.paid?`<div class="fin"><span>Sponsor (fest)</span><span class="pos-p">+${fm(c.spon.amount)}</span></div>`:''}${c.spon&&c.spon.type==='goal'?`<div class="fin"><span>Sponsor-Bonus (${esc(c.spon.goal)})</span><span class="pos-p">+${fm(c.spon.bonus)} wenn erreicht</span></div>`:''}${c.merch&&c.merch.length?`<div class="fin"><span>Fanshop (pro Heimspiel ${fm(merchIncome(c))})</span><span class="pos-p">bisher +${fm(c.merchPaid||0)}</span></div>`:''}${has(c,'mkt')?`<div class="fin"><span>Marketingchef (pro Spieltag ${fm(mktRate(c))})</span><span class="pos-p">bisher +${fm(c.mktPaid||0)}</span></div>`:''}<div class="fin"><span>Gehälter Spieler</span><span class="neg-p">−${fm(sal)}</span></div><div class="fin"><span>Gehälter Staff</span><span class="neg-p">−${fm(ssal)}</span></div><div class="fin"><span>Zinsen (${ST.rv>=18?20:10} %)</span><span class="neg-p">−${fm(r2(c.debt*(ST.rv>=18?0.2:0.1)))}</span></div>
     <p class="small mut">Pro Heimspiel: ${num(Math.min(c.fans,CCAP[c.up.stadium]))} Zuschauer × ${TPRICE[c.lg]} € = ${fm(careerEcon(ST,c).ticket)}. Siegprämie: ${fm(WINB[c.lg])}.</p>
     </div><div class="card"><h4 style="margin-top:0">🏦 Bank</h4><div class="row"><button class="btn sm" data-a="loan">Kredit +${fm(ls)}</button><button class="btn sm" data-a="repay" ${c.debt<=0?'disabled':''}>Tilgen</button></div><p class="tiny mut">Max. ${fm(ls*6)} Schulden in dieser Liga.</p></div>
     `;
@@ -2992,9 +2998,9 @@ office(){
   if(ui.sub==='finanzen'){
     const sal=c.squad.reduce((s,p)=>s+salary(p),0),ssal=c.staff.reduce((s,x)=>s+x.sal,0);
     h+=`<div class="card"><div class="grid2"><div class="kpi"><span>Kontostand</span><b style="${c.cash<0?'color:var(--bad)':''}">${fm(c.cash)}</b></div><div class="kpi"><span>Schulden</span><b>${fm(c.debt)}</b></div><div class="kpi"><span>Fans</span><b>${num(c.fans)}</b></div><div class="kpi"><span>Stadion</span><b>${num(CAP[c.up.stadium])}</b></div><div class="kpi"><span>Moral</span><b>${'●'.repeat(c.moral)}<span style="opacity:.25">${'●'.repeat(5-c.moral)}</span></b></div><div class="kpi"><span>Ruhm</span><b>★ ${c.fame}</b></div></div>
-    <h4>Am Saisonende fällig</h4><div class="fin"><span>Gehälter Spieler</span><span class="neg-p">−${fm(sal)}</span></div><div class="fin"><span>Gehälter Staff</span><span class="neg-p">−${fm(ssal)}</span></div><div class="fin"><span>Zinsen (10 %)</span><span class="neg-p">−${fm(c.debt*0.1)}</span></div>
+    <h4>Am Saisonende fällig</h4><div class="fin"><span>Gehälter Spieler</span><span class="neg-p">−${fm(sal)}</span></div><div class="fin"><span>Gehälter Staff</span><span class="neg-p">−${fm(ssal)}</span></div><div class="fin"><span>Zinsen (${ST.rv>=18?20:10} %)</span><span class="neg-p">−${fm(r2(c.debt*(ST.rv>=18?0.2:0.1)))}</span></div>
     <p class="small mut">Einnahmen: Zuschauer bei Heimspielen (${TICKET} € pro Fan, max. Stadionkapazität), Siegprämien, TV-Geld nach Platzierung und Sponsoring.</p>
-    <h4>Bank</h4><div class="row"><button class="btn sm" data-a="loan" ${c.debt>=30?'disabled':''}>Kredit +5 Mio</button><button class="btn sm" data-a="repay" ${c.debt<5||c.cash<5?'disabled':''}>5 Mio tilgen</button></div><p class="tiny mut">Max. 30 Mio Schulden. Ist das Konto am Saisonende im Minus, gibt es Notkredite und Ruhm-Abzug.</p></div>`;
+    ${ST.rv>=18?`<h4>🏦 Bank</h4><div class="row small" style="margin-bottom:6px"><span>Kreditrahmen</span><span class="sp"></span><b>${fm(c.debt)} / ${LMAX} Mio</b></div><div class="klvb" style="height:10px;border-radius:5px;background:#1a1533;overflow:hidden;margin-bottom:8px"><i style="display:block;height:100%;width:${Math.min(100,c.debt/LMAX*100)}%;background:${c.debt>=LMAX*0.8?'var(--bad)':'var(--gold)'}"></i></div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="loan" ${c.debt>=LMAX?'disabled':''}>➕ 1 Mio leihen</button><button class="btn sm" data-a="repay" ${c.debt<=0||c.cash<=0?'disabled':''}>➖ 1 Mio tilgen</button><button class="btn sm ok" data-a="repayAll" ${c.debt<=0||c.cash<=0?'disabled':''}>✅ ${c.cash>=c.debt?'Alles tilgen':'Max. tilgen'}</button></div><p class="tiny mut">20 % Zinsen pro Saison (fällig am Saisonende${c.debt>0?': −'+fm(r2(c.debt*0.2)):''}). Max. ${LMAX} Mio. Reicht das Geld trotzdem nicht, werden Spieler notverkauft.</p>`:`<h4>Bank</h4><div class="row"><button class="btn sm" data-a="loan" ${c.debt>=30?'disabled':''}>Kredit +5 Mio</button><button class="btn sm" data-a="repay" ${c.debt<5||c.cash<5?'disabled':''}>5 Mio tilgen</button></div><p class="tiny mut">Max. 30 Mio Schulden. Ist das Konto am Saisonende im Minus, gibt es Notkredite und Ruhm-Abzug.</p>`}</div>`;
   }
   return h;
 },
@@ -3139,7 +3145,7 @@ const ACT={
   openGame(v){openGame(v,false);},
   forgetGame(v){if(!conf('fg'+v))return;LS.set('kc:mine',LS.get('kc:mine',[]).filter(x=>x.code!==v));toast('Spiel aus der Liste entfernt.',true);if(typeof frBeat==='function')frBeat();render();},
   refreshOpen(){ui.openList=null;render();loadOpen();},
-  newLocal(){if(LS.get('kc:local',null)&&!conf('newLocal'))return;cleanup();NET.mode='local';NET.raw=[];ui.seat=null;ui.view='game';LS.set('kc:local',{raw:[]});send('CREATE',{seed:rid(12),code:'LOKAL',local:true,rv:17,settings:{seasons:0,double:false,draft:'manual',diff:'normal',cond:false}});},
+  newLocal(){if(LS.get('kc:local',null)&&!conf('newLocal'))return;cleanup();NET.mode='local';NET.raw=[];ui.seat=null;ui.view='game';LS.set('kc:local',{raw:[]});send('CREATE',{seed:rid(12),code:'LOKAL',local:true,rv:18,settings:{seasons:0,double:false,draft:'manual',diff:'normal',cond:false}});},
   contLocal(){cleanup();NET.mode='local';const d=LS.get('kc:local',{raw:[]});NET.raw=d.raw||[];ui.seat=null;ui.view='game';recompute();},
   copy(){const c=ST.code;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(()=>toast('Code kopiert: '+c,true)).catch(()=>toast('Code: '+c,true));else toast('Code: '+c,true);},
   color(v){ui.jColor=v;render();},
@@ -3165,6 +3171,7 @@ const ACT={
   fire(v){if(conf('fire'+v))send('FIRE',{staff:v});},
   loan(){send('LOAN');},
   repay(){send('REPAY');},
+  repayAll(){send('REPAY',{all:true});},
   form(v){ui.form=v;render();},
   tac(v){ui.tac=v;render();},
   choose(v){send('CHOOSE',{opt:+v});},
@@ -4151,7 +4158,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='199',APP_RV=17;
+const APP_BUILD='200',APP_RV=18;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
