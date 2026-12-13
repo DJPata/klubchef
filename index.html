@@ -973,7 +973,15 @@ function resolveMatchday(st){
   st.last={season:st.season,md:st.md,results,cards};
   st.md++;st.ready={};
   if(st.md>=st.schedule.length)endSeason(st);
+  else if(!st.career&&st.rv>=17&&st.settings.double&&st.md===Math.floor(st.schedule.length/2))onlineWinter(st);
 }
+function onlineWinter(st){const r=RNG(st.seed,'ow'+st.season);
+  st.winter=true;st.phase='offseason';st.offFirst=false;st.ready={};
+  for(const pid of humans(st)){const c=st.clubs[pid];c.buys=Math.max(0,buyMax(st)-2);c.offers=[];c.bid=null;}
+  for(const id of st.league){const c=st.clubs[id];if(c.human)continue;for(const k of ['A','M','D'])c[k]=clamp(c[k]+(r.chance(0.4)?1:0),40,95);}
+  st.market=genMarket(st,r,12);
+  if(feat(st)){ensureAll(st);makeOffers(st);}
+  feed(st,`❄️ Winterpause! Jeder Verein darf 2 Transfers machen, dann geht es mit der Rückrunde weiter.`);}
 
 function endSeason(st){
   const tbl=sortedTable(st);
@@ -1086,7 +1094,7 @@ function checkAdvance(st){
   if(st.phase==='matchday'&&hs.some(p=>autoOk(st,p))){if(!hs.every(p=>st.ready[p]||autoOk(st,p))||!hs.some(p=>st.ready[p]))return;
     for(const p of hs)if(!st.ready[p]){const c=st.clubs[p];if(c.pending){const card=CARDS.find(x=>x.k===c.pending.k);const pd=c.pending;c.pending=null;c.lastChoice={t:pd.t,x:card.choose(c,1,st,pd.data)};}st.ready[p]=true;}}
   if(!hs.every(p=>st.ready[p]))return;
-  if(st.phase==='offseason'){if(feat(st))for(const pid of hs){st.clubs[pid].offers=[];st.clubs[pid].bid=null;}st.phase='matchday';st.ready={};st.offFirst=false;feed(st,`Anpfiff zur Saison ${st.season}!`);}
+  if(st.phase==='offseason'){if(feat(st))for(const pid of hs){st.clubs[pid].offers=[];st.clubs[pid].bid=null;}const wi=!!st.winter;st.winter=false;st.phase='matchday';st.ready={};st.offFirst=false;feed(st,wi?'❄️ Die Rückrunde beginnt!':`Anpfiff zur Saison ${st.season}!`);}
   else if(st.phase==='matchday')resolveMatchday(st);
   else if(st.phase==='seasonEnd'){
     if(st.rv>=2){const w=resolveCL(st);if(w.length)finishGame(st,w);else if(!seasonsLeft(st))finishGame(st);else nextSeason(st);}
@@ -1155,7 +1163,7 @@ const H={
   AUTODRAFT(st,a){needPhase(st,'draft');if(!isHost(st,a))rej('Nur der Host.');while(st.draft&&st.draft.pick<st.draft.total)autoPick(st);},
   BUY(st,a){needPhase(st,'offseason');const c=myClub(st,a);if(st.ready[a.by])rej('Du bist schon bereit.');
     const p=st.market.find(x=>x.id===a.player);if(!p)rej('Der Spieler ist schon vergeben.');if(!visible(c,p))rej('Dein Scouting kennt diesen Spieler nicht.');
-    if(st.rv>=2&&(c.buys||0)>=buyMax(st))rej(`Maximal ${buyMax(st)} Transfers pro Sommerpause.`);if(c.squad.length>=SQUAD_MAX)rej(`Kader voll (max. ${SQUAD_MAX}).`);const price=buyPrice(c,p);if(c.cash<price)rej('Nicht genug Geld.');
+    if(st.rv>=2&&(c.buys||0)>=buyMax(st))rej(st.winter&&!st.career?'Maximal 2 Transfers in der Winterpause.':`Maximal ${buyMax(st)} Transfers pro Sommerpause.`);if(c.squad.length>=SQUAD_MAX)rej(`Kader voll (max. ${SQUAD_MAX}).`);const price=buyPrice(c,p);if(c.cash<price)rej('Nicht genug Geld.');
     if(!feat(st)){st.market=st.market.filter(x=>x!==p);delete p.tier;p.inj=0;c.squad.push(p);money(c,-price);if(st.rv>=2)c.buys=(c.buys||0)+1;
       feed(st,`${c.name} holt ${p.name} (${POSL[p.pos]}, ${p.rat}) für ${price.toFixed(1).replace('.',',')} Mio.`,c.id);return;}
     {if(c.bid)rej('Erst das laufende Wettbieten entscheiden.');const r=RNG(st.seed,'bid'+a.id);const thr=st.career?TMEAN[c.lg]+3:70;
@@ -2676,7 +2684,7 @@ async function openGame(code,create){
     if(!snap.metadata.fromCache)clearTimeout(NET.timer);
     recompute();
   },err=>{clearTimeout(NET.timer);ui.loadMsg='Verbindung unterbrochen ('+(err&&err.code||'?')+'). Öffne das Spiel bitte neu.';render();});
-  if(create)await send('CREATE',{seed:rid(12),code,rv:16,settings:{seasons:0,double:false,draft:'manual',diff:'normal',cond:false}});
+  if(create)await send('CREATE',{seed:rid(12),code,rv:17,settings:{seasons:0,double:false,draft:'manual',diff:'normal',cond:false}});
 }
 async function loadOpen(){
   if(!NET.db)return;
@@ -2781,7 +2789,7 @@ function readyBar(){
   if(c){
     const last=ST.phase==='seasonEnd'&&(ST.rv>=2?(ST.settings.seasons&&ST.season>=ST.settings.seasons):ST.season>=ST.settings.seasons);
     const myCL=ST.phase==='seasonEnd'&&ST.cl&&ST.cl.ent[c.id];
-    const label={offseason:'Bereit für die Saison',matchday:'Aufstellung bestätigen',seasonEnd:myCL?'⭐ CL-Finale spielen':last?'Zum Endergebnis':'Weiter zur Sommerpause'}[ST.phase];
+    const label={offseason:ST.winter?'❄️ Bereit für die Rückrunde':'Bereit für die Saison',matchday:'Aufstellung bestätigen',seasonEnd:myCL?'⭐ CL-Finale spielen':last?'Zum Endergebnis':'Weiter zur Sommerpause'}[ST.phase];
     let dis='',hint='';
     if(ST.phase==='matchday'&&c.pending){dis='disabled';hint='Erst die Ereigniskarte entscheiden: <u data-a="tab" data-v="match" style="cursor:pointer">zum Spieltag</u>';}
     if(ST.phase==='offseason'&&c.cash<0){dis='disabled';hint='Kontostand negativ – verkaufe oder nimm einen Kredit auf.';}
@@ -3131,7 +3139,7 @@ const ACT={
   openGame(v){openGame(v,false);},
   forgetGame(v){if(!conf('fg'+v))return;LS.set('kc:mine',LS.get('kc:mine',[]).filter(x=>x.code!==v));toast('Spiel aus der Liste entfernt.',true);if(typeof frBeat==='function')frBeat();render();},
   refreshOpen(){ui.openList=null;render();loadOpen();},
-  newLocal(){if(LS.get('kc:local',null)&&!conf('newLocal'))return;cleanup();NET.mode='local';NET.raw=[];ui.seat=null;ui.view='game';LS.set('kc:local',{raw:[]});send('CREATE',{seed:rid(12),code:'LOKAL',local:true,rv:16,settings:{seasons:0,double:false,draft:'manual',diff:'normal',cond:false}});},
+  newLocal(){if(LS.get('kc:local',null)&&!conf('newLocal'))return;cleanup();NET.mode='local';NET.raw=[];ui.seat=null;ui.view='game';LS.set('kc:local',{raw:[]});send('CREATE',{seed:rid(12),code:'LOKAL',local:true,rv:17,settings:{seasons:0,double:false,draft:'manual',diff:'normal',cond:false}});},
   contLocal(){cleanup();NET.mode='local';const d=LS.get('kc:local',{raw:[]});NET.raw=d.raw||[];ui.seat=null;ui.view='game';recompute();},
   copy(){const c=ST.code;if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(c).then(()=>toast('Code kopiert: '+c,true)).catch(()=>toast('Code: '+c,true));else toast('Code: '+c,true);},
   color(v){ui.jColor=v;render();},
@@ -3341,7 +3349,7 @@ VIEWS.market=function(){
     return h;
   }
   const vis=ST.market.filter(p=>visible(c,p));const hidden=ST.market.length-vis.length;
-  h+=`<div class="row small mut" style="margin:10px 2px"><span>${inS?`⚽ Saison läuft · Vereinslose sofort, sonst zum nächsten Fenster${(c.deals||[]).length?' · '+c.deals.length+' vereinbart':''}`:ST.career?(ST.winter?`❄️ Wintertransfers ${c.buys||0}/5`:`Transfers ${c.buys||0} · unbegrenzt`):ST.winter?`❄️ Wintertransfers ${Math.max(0,(c.buys||0)-3)}/2`:`Transfers ${c.buys||0}/${buyMax(ST)}`} · Kader ${c.squad.length}/${SQUAD_MAX}</span><span class="sp"></span><span>${fm(c.cash)}</span></div>`;
+  h+=`<div class="row small mut" style="margin:10px 2px"><span>${inS?`⚽ Saison läuft · Vereinslose sofort, sonst zum nächsten Fenster${(c.deals||[]).length?' · '+c.deals.length+' vereinbart':''}`:ST.career?(ST.winter?`❄️ Wintertransfers ${c.buys||0}/5`:`Transfers ${c.buys||0} · unbegrenzt`):ST.winter?`❄️ Wintertransfers ${Math.max(0,(c.buys||0)-(buyMax(ST)-2))}/2`:`Transfers ${c.buys||0}/${buyMax(ST)}`} · Kader ${c.squad.length}/${SQUAD_MAX}</span><span class="sp"></span><span>${fm(c.cash)}</span></div>`;
   if(ST.career)h+=fltBar('mkt',true);else h+=posChips();
   const list=ST.career?fltApply('mkt',vis,c):vis.filter(p=>ui.pos==='all'||p.pos===ui.pos).sort((a,b)=>b.rat-a.rat);
   h+=`<div class="card" style="padding:8px 14px">${list.map(p=>{const pr=buyPrice(c,p);return crow(p,{tap:1,mk:1,sub:`${p.age} J.${(c.up.scouting||1)>=3?` · <i style="font-style:normal;color:var(--gold);font-weight:800">📈 Pot. ${p.pot}</i>`:''}${p.free?' · ablösefrei':''} · Gehalt ${fm(salary(p))}${ST.career?fltPosTag('mkt',p):''}`,right:inS?(p.free?`<button class="btn sm ok" data-a="buy" data-v="${p.id}" ${c.cash<pr||c.squad.length>=SQUAD_MAX?'disabled':''}>${fm(pr)}</button>`:`<button class="btn sm" data-a="pl" data-v="${p.id}">Angebot</button>`):`<button class="btn sm ok" data-a="buy" data-v="${p.id}" ${rd||lim||c.cash<pr||c.squad.length>=SQUAD_MAX?'disabled':''}>${fm(pr)}</button>`});}).join('')||'<div class="empty">Keine Spieler sichtbar.</div>'}</div>`;
@@ -4143,7 +4151,7 @@ ACT.tutStart=function(){ui.tut=0;tutGo();};
 const _settingsTut=VIEWS.settings;VIEWS.settings=function(){return _settingsTut()+(ST&&ST.career?'<div class="card"><div class="row"><b>👩‍💼 Einführung</b><span class="sp"></span><button class="btn sm" data-a="tutStart">Nochmal ansehen</button></div></div>':'');};
 
 // ---------- Versionscheck / Update-Hinweis ----------
-const APP_BUILD='198',APP_RV=16;
+const APP_BUILD='199',APP_RV=17;
 function updBanner(txt){if(document.getElementById('updb'))return;const d=document.createElement('div');d.id='updb';d.style.cssText='position:fixed;left:10px;right:10px;top:10px;z-index:80;max-width:520px;margin:0 auto';
   d.innerHTML=`<div class="card" style="margin:0;border:1px solid var(--acc);background:var(--panel2);box-shadow:0 8px 30px rgba(0,0,0,.6)"><div class="row" style="gap:10px"><span style="font-size:24px">🔄</span><div style="flex:1" class="small">${txt}</div><button class="btn sm pri" id="updgo">Aktualisieren</button></div></div>`;
   document.body.appendChild(d);document.getElementById('updgo').onclick=()=>{location.replace(location.pathname+'?v='+Date.now());};}
